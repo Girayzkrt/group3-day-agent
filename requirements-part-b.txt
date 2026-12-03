@@ -1,0 +1,8 @@
+cltl.combot @ git+https://github.com/leolani/cltl-combot.git@d6a7cb79d062b99751764fe7e61e3870e7067daa
+emissor @ git+https://github.com/leolani/emissor.git@fe0a9c874fd5bcb7ccc3d5513a7c0dcef3726e03
+kombu>=5.4,<6
+requests>=2.32,<3
+pillow>=11
+numpy>=1.26,<3
+faster-whisper==1.2.1
+av>=11,<17
