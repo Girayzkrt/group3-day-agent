@@ -25,7 +25,8 @@ from typing import Callable, Optional
 
 from cltl.day_agent.confirmation import (ECHO_ROLES, confirmation_style, echo_text, is_correction,
                                          match_echoed)
-from cltl.day_agent.gaps import DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps
+from cltl.day_agent.gaps import (DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps,
+                                 role_question)
 from cltl.day_agent.timeline import Event, Timeline, get_words, merge_into
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -44,6 +45,17 @@ END_OF_DAY_MIN = 22 * 60
 BEDTIME_WORDS = {"bed", "sleep", "sleeping", "asleep", "bedtime"}
 # Stop walking forward after this many "after ...?" answers in a row that bring no new event
 MAX_EMPTY_CONTINUES = 2
+# A3: put one detail question about an event from the last answer in front of "what did you do after ...?", so details
+# are asked while the event is fresh, without an extra turn ("Who did you have lunch with? And what did you do after
+# lunch, around 13:00?"). Without it, details are only asked after the walk, and the event cap is often reached first.
+# Off: in the 5-day runs it lowered event F1 (0.72 -> 0.48), because detail answers use up the answer budget.
+ASK_DETAIL_WHILE_WALKING = False
+# Say the time we expect in "what did you do after X, around 07:50?". It helps a person place the next activity, but
+# the simulated user tends to take our time over its own; without it, the answer keeps its own time (or none)
+OFFER_CONTINUE_TIME = True
+# An answer to "what did you do after X?" without a clock time starts where X ended. Off for now: it fixed a stalled
+# walk on one day but did not raise the 5-day mean; needed when OFFER_CONTINUE_TIME is off
+ASSUME_CONTINUE_TIME = False
 # Ask "anything else?" once when no gaps are left, so the user can add what the agent missed
 ASK_ANYTHING_ELSE = True
 # Ask where the user lives: the example days end every `where` with the town, country and continent
@@ -66,6 +78,7 @@ OPENING = "Hi! I would like to hear about your day. You can say 'stop' at any ti
 HOME_QUESTION = "Nice to meet you, {name}. Where do you live? The town and the country are enough."
 DAY_QUESTION = "Thank you{name_part}. Tell me about your day: when did you wake up, and what did you do after that?"
 CONTINUE_QUESTION = "And what did you do after {label}, around {time}?"
+CONTINUE_QUESTION_NO_TIME = "And what did you do after {label}?"
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
 
@@ -240,6 +253,11 @@ def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES
 # The agent
 # ---------------------------------------------------------------------------------------------------------------------
 
+def stems(label: str) -> set:
+    """Label words with a plain -ing/-s ending cut off, so "showering" ~ "shower" (only for matching detail answers)."""
+    return {re.sub(r"(ing|s)$", "", word) if len(word) > 5 else word for word in get_words(label)}
+
+
 def gap_key(gap):
     """Identifies a gap across turns, to count how often it was asked."""
     if gap.kind == "empty_stretch":
@@ -264,6 +282,11 @@ class DayAgent:
         self.asked_anything_else = False
         self.last_was_continue = False
         self.empty_continues = 0
+        # A3: events the last answer added or filled in
+        self.recent_ids = []
+        self.detailed_ids = set()  # events that already had their one detail question while walking
+        self.detail_targets = []  # events the last question asked a detail about
+        self.continue_time = None  # the time offered in the last "what did you do after ...?" question
         # A4: events whose time/place the last question echoed, as (event_id, roles)
         self.echoed = []
         self.carried_added = 0
@@ -369,18 +392,36 @@ class DayAgent:
         before = {i: (list(e.when), list(e.where)) for i, e in self.timeline.events.items()}
         echoed = [(i, self.timeline.events[i]) for i, _ in self.echoed if i in self.timeline.events]
         self.echoed = []
+        self.recent_ids = []
+        detail_targets, self.detail_targets = self.detail_targets, []
+        continue_time = self.continue_time
         added = 0
         for slots in self.extractor(context):
             if not slots.get("event_label"):
                 continue
             event = event_from_slots(slots, self.name, turn)
+            detail_target = self.match_detail_target(event, detail_targets)
+            if detail_target is not None:
+                # A3: the answer to a detail question restates the event ("we used a towel for showering"); without
+                # a clock time it would not merge by A1's score and would become a second "showering"
+                merge_into(self.timeline.events[detail_target], event)
+                self.recent_ids.append(detail_target)
+                continue
+            if ASSUME_CONTINUE_TIME and self.last_was_continue and continue_time and not event.time_exact:
+                # the answer to "what did you do after X (, around 07:50)?" without its own clock time: the first new
+                # activity is taken to start where X ended (else it stays vague and the walk stalls on X)
+                event.when = make_when(continue_time) + [w for w in event.when if w not in PARTS]
+                event.refresh_time()
+                continue_time = None
             target = match_echoed(event, echoed) if correcting else None
             if target:
                 self.timeline.correct(target, event, ECHO_ROLES)
                 merge_into(self.timeline.events[target], event)  # other roles: only fill, as in A1
+                self.recent_ids.append(target)
                 continue
-            _, merged = self.timeline.add_or_merge(event)
+            event_id, merged = self.timeline.add_or_merge(event)
             added += not merged
+            self.recent_ids.append(event_id)
         touched = []
         for event_id, event in self.timeline.events.items():
             old_when, old_where = before.get(event_id, ([], []))
@@ -406,7 +447,8 @@ class DayAgent:
             return self.ask_gaps(gaps)
         if self.day_is_open():
             self.last_was_continue = True
-            return self.ask(self.continue_question())
+            detail = self.detail_question(gaps) if ASK_DETAIL_WHILE_WALKING else ""
+            return self.ask(f"{detail} {self.continue_question()}" if detail else self.continue_question())
         if gaps:
             return self.ask_gaps(gaps)
         # one "anything else?" when the gaps run out; ask again only if it brought something new
@@ -419,7 +461,34 @@ class DayAgent:
         group = group_top_question(gaps)
         for gap in group:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
+        if group and group[0].kind == "missing_role":
+            self.detail_targets = [gap.event_ids[0] for gap in group]
         return self.ask(question_for(group, self.timeline))
+
+    def match_detail_target(self, event: Event, targets: list):
+        """The event a detail question asked about, if this extracted event (without a clock time) is about it:
+        a shared word in the label ("shower" ~ "my shower"). Same type alone is not enough: a baker's day has many
+        work events."""
+        if event.time_exact:
+            return None
+        for target in targets:
+            known = self.timeline.events.get(target)
+            if known and stems(known.event_label) & stems(event.event_label):
+                return target
+        return None
+
+    def detail_question(self, gaps: list) -> str:
+        """The top missing-role gap of an event from the last answer, as a question; '' when there is none.
+        One detail per event while walking; its other roles wait for the detail phase after the walk."""
+        for gap in gaps:
+            event_id = gap.event_ids[0]
+            if gap.kind == "missing_role" and event_id in self.recent_ids and event_id not in self.detailed_ids:
+                self.detailed_ids.add(event_id)
+                self.detail_targets = [event_id]
+                self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
+                label = self.timeline.events[gap.event_ids[0]].event_label or "that"
+                return role_question(gap.role, gap.group, label)
+        return ""
 
     def last_event(self):
         """The exactly timed event that ends last (an event without how_long ends DEFAULT_DURATION_MIN later)."""
@@ -443,7 +512,12 @@ class DayAgent:
 
     def continue_question(self) -> str:
         end, event = self.last_event()
-        return CONTINUE_QUESTION.format(label=event.event_label or "that", time=format_minutes(end))
+        label = event.event_label or "that"
+        # kept even when not said: an answer without a clock time starts here (see extract)
+        self.continue_time = format_minutes(end)
+        if not OFFER_CONTINUE_TIME:
+            return CONTINUE_QUESTION_NO_TIME.format(label=label)
+        return CONTINUE_QUESTION.format(label=label, time=self.continue_time)
 
     def summary(self) -> str:
         n = len(self.timeline)

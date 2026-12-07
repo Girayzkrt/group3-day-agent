@@ -1,4 +1,5 @@
-from cltl.day_agent.gaps import (GROUP_ROLES, MAX_GAPS_PER_QUESTION, TYPE_GROUPS, group_top_question, question_for,
+from cltl.day_agent.gaps import (GROUP_ROLES, MAX_GAPS_PER_QUESTION, ROLE_QUESTIONS, TYPE_GROUPS, group_top_question,
+                                 question_for,
                                  rank_gaps)
 from cltl.day_agent.timeline import Event, Timeline
 
@@ -58,7 +59,7 @@ def test_part_of_day_is_vague_not_missing_and_does_not_hide_a_stretch():
 def test_missing_roles_per_type():
     timeline, (meal,) = make_timeline(Event(event_type="meal", event_label="lunch", when=["12:30"]))
     roles = [g.role for g in rank_gaps(timeline) if g.kind == "missing_role"]
-    assert roles == ["what", "with_what"]
+    assert roles == ["what", "with_whom", "with_what", "where"]  # in the order of GROUP_ROLES["meal"]
 
 
 # ---------------------------------------------------------------- ranking
@@ -137,7 +138,7 @@ def test_questions():
     assert question_for(group_top_question(rank_gaps(timeline)), timeline) == \
         "What did you do between 08:30 and 10:30?"
     timeline, _ = make_timeline(Event(event_type="meal", event_label="lunch", when=["12:30"], with_what=["fork"]))
-    assert question_for(group_top_question(rank_gaps(timeline)), timeline) == "What did you have or do during lunch?"
+    assert question_for(group_top_question(rank_gaps(timeline)), timeline) == "What did you eat and drink for lunch?"
 
 
 # ---------------------------------------------------------------- events without a duration
@@ -156,3 +157,29 @@ def test_stretch_after_event_without_duration_asks_if_it_went_on():
     assert (group[0].start_min, group[0].end_min) == (9 * 60 + 30, 11 * 60 + 10)
     assert question_for(group, timeline) == \
         "Did the lecture go on until 11:10, or did you do something else in between?"
+
+
+# ---------------------------------------------------------------- A3: questions per event type
+
+def test_role_question_wording_depends_on_the_type():
+    timeline, _ = make_timeline(full("meal", "lunch", ["12:30"], with_whom=[]))
+    assert question_for(group_top_question(rank_gaps(timeline)), timeline) == \
+        "Who did you have lunch with, or were you alone?"
+    timeline, _ = make_timeline(full("work", "the meeting", ["10:00"], with_whom=[]))
+    assert question_for(group_top_question(rank_gaps(timeline)), timeline) == \
+        "Who did you work with during the meeting, or were you alone?"
+
+
+def test_missing_roles_are_bundled_only_within_one_group():
+    timeline, _ = make_timeline(full("meal", "breakfast", ["08:00"], with_what=[]),
+                                full("meal", "lunch", ["08:30"], with_what=[]),
+                                full("study", "the lecture", ["09:00"], with_what=[]))
+    group = group_top_question(rank_gaps(timeline))
+    assert question_for(group, timeline) == \
+        "Did you use anything for breakfast and lunch, like a plate, a bowl, a mug or a lunch box?"
+
+
+def test_every_group_role_has_a_question():
+    for group, roles in GROUP_ROLES.items():
+        for role in roles:
+            assert "{labels}" in ROLE_QUESTIONS[group][role]

@@ -4,6 +4,9 @@ from cltl.day_agent.timeline import Event
 
 from test_agent import ScriptedExtractor, slots
 
+# every detail role filled, so no detail question (A3) is added to the questions these tests check
+DETAILS = dict(what=["toast"], with_whom=["Lotte"], with_what=["plate"])
+
 
 def breakfast():
     return Event(event_type="meal", event_label="breakfast", when=["08:00", "8 o'clock", "morning"],
@@ -41,14 +44,14 @@ def agent_with(script):
 
 def test_medium_confidence_echoes_in_front_of_the_next_question():
     agent = agent_with({"Breakfast at 8 in the kitchen.": [
-        slots("breakfast", start_time="08:00", how_long=20, where=["kitchen"])]})
+        slots("breakfast", start_time="08:00", how_long=20, where=["kitchen"], **DETAILS)]})
     question = agent.respond("Breakfast at 8 in the kitchen.", confidence="medium")
     assert question == "Breakfast at 8 o'clock in kitchen. And what did you do after breakfast, around 08:20?"
 
 
 def test_high_confidence_does_not_echo():
     agent = agent_with({"Breakfast at 8 in the kitchen.": [
-        slots("breakfast", start_time="08:00", how_long=20, where=["kitchen"])]})
+        slots("breakfast", start_time="08:00", how_long=20, where=["kitchen"], **DETAILS)]})
     assert agent.respond("Breakfast at 8 in the kitchen.", confidence="high") == \
         "And what did you do after breakfast, around 08:20?"
 

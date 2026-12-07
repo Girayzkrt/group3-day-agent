@@ -7,8 +7,8 @@ Four kinds of gap:
 - missing_role:  a role that matters for the event's type is empty (e.g. what was eaten at a meal).
 
 rank_gaps() orders them by priority, group_top_question() bundles the top gap with up to 2 similar gaps so one
-question covers several events, and question_for() turns that bundle into a question. The templates are simple on
-purpose: A3 replaces them with questions per event type.
+question covers several events, and question_for() turns that bundle into a question. Missing roles are asked with
+wording per group of event types (A3, ROLE_QUESTIONS), e.g. "Who did you have lunch with?" for a meal.
 """
 
 from dataclasses import dataclass, field
@@ -29,23 +29,23 @@ KIND_WEIGHTS = {"no_when": 4.0, "empty_stretch": 3.0, "vague_when": 2.0, "missin
 TIER_BONUS_MAX = 0.99
 # An empty stretch gets the full bonus at this length; longer stretches rank higher, up to this cap
 STRETCH_BONUS_FULL_MIN = 6 * 60
-# Within missing_role: how much each role matters (scaled into the bonus)
-ROLE_WEIGHTS = {"what": 1.0, "with_whom": 0.9, "where": 0.8, "with_what": 0.6, "how_long": 0.5}
 # One question covers at most this many gaps (= events)
 MAX_GAPS_PER_QUESTION = 3
 # Only these kinds are bundled; an empty stretch is always asked on its own
 GROUPABLE_KINDS = {"no_when", "vague_when", "missing_role"}
 
-# Roles that matter per group of event types. A3 will extend this dict.
+# Roles to ask about per group of event types, in the order a person expects them (the first one ranks highest).
+# A3: a role is in the list when it is filled in at least 60% of the gold events of that group (100 events in the 5
+# example days); `where` and `how_long` are filled in all of them but are mostly given without asking, so they come
+# last (how_long only for sport, other durations come from the empty-stretch question).
 GROUP_ROLES = {
-    "meal": ["what", "with_what"],
+    "meal": ["what", "with_whom", "with_what", "where"],
     "travel": ["with_what", "where"],
-    "work_study": ["with_whom", "where"],
-    "sport": ["where", "how_long"],
-    # added for the other types in the example days (not in the plan, see the design notes)
-    "social": ["with_whom", "where"],
-    "activity": ["what", "where"],
-    "personal_care": ["where", "with_what"],
+    "work_study": ["what", "with_whom", "with_what", "where"],
+    "sport": ["with_what", "where", "how_long"],
+    "social": ["with_whom", "what", "with_what", "where"],
+    "activity": ["what", "with_what", "where"],
+    "personal_care": ["with_what", "where"],
 }
 # Every event type in the 5 example days -> its group. Unknown types fall back to DEFAULT_GROUP.
 TYPE_GROUPS = {
@@ -71,10 +71,16 @@ class Gap:
     end_min: Optional[int] = None
     # empty_stretch only: the event before the stretch has no how_long, so it may really fill the stretch
     duration_assumed: bool = False
+    # missing_role only: the group of the event's type, which picks the wording of the question
+    group: Optional[str] = None
+
+
+def group_of(event_type: str) -> str:
+    return TYPE_GROUPS.get(event_type, DEFAULT_GROUP)
 
 
 def required_roles(event_type: str) -> list:
-    return GROUP_ROLES[TYPE_GROUPS.get(event_type, DEFAULT_GROUP)]
+    return GROUP_ROLES[group_of(event_type)]
 
 
 def is_empty(event: Event, role: str) -> bool:
@@ -127,10 +133,12 @@ def find_empty_stretches(timeline: Timeline) -> list:
 def find_missing_roles(timeline: Timeline) -> list:
     gaps = []
     for event_id, event in timeline.events.items():
-        for role in required_roles(event.event_type):
+        roles = required_roles(event.event_type)
+        for rank, role in enumerate(roles):
             if is_empty(event, role):
-                bonus = TIER_BONUS_MAX * ROLE_WEIGHTS.get(role, 0.0)
-                gaps.append(Gap("missing_role", [event_id], role, KIND_WEIGHTS["missing_role"] + bonus))
+                bonus = TIER_BONUS_MAX * (len(roles) - rank) / len(roles)
+                gaps.append(Gap("missing_role", [event_id], role, KIND_WEIGHTS["missing_role"] + bonus,
+                                group=group_of(event.event_type)))
     return gaps
 
 
@@ -156,7 +164,8 @@ def group_top_question(gaps: list) -> list:
     for gap in gaps[1:]:
         if len(group) >= MAX_GAPS_PER_QUESTION:
             break
-        if gap.kind == top.kind and gap.role == top.role and not seen & set(gap.event_ids):
+        if (gap.kind == top.kind and gap.role == top.role and not seen & set(gap.event_ids)
+                and (top.kind != "missing_role" or gap.group == top.group)):
             group.append(gap)
             seen.update(gap.event_ids)
     return group
@@ -170,6 +179,49 @@ def join_words(items: list) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+# A3: the question for a missing role, per group of event types. The examples in a question are taken from the gold
+# days, because a person names the things we offer as examples more readily ("a plate, a bowl or a mug").
+# Labels are noun phrases ("lunch", "cycling to university"), so every question works with "{labels}".
+ROLE_QUESTIONS = {
+    "meal": {
+        "what": "What did you eat and drink for {labels}?",
+        "with_whom": "Who did you have {labels} with, or were you alone?",
+        "with_what": "Did you use anything for {labels}, like a plate, a bowl, a mug or a lunch box?",
+        "where": "Where did you have {labels}?",
+    },
+    "travel": {
+        "with_what": "For {labels}, did you go on foot, by bike, by car or by public transport, and did you take "
+                     "anything along?",
+        "where": "Where did you go for {labels}?",
+    },
+    "work_study": {
+        "what": "What did you work on during {labels}?",
+        "with_whom": "Who did you work with during {labels}, or were you alone?",
+        "with_what": "What did you use during {labels}, like a laptop, a notebook or other tools?",
+        "where": "Where was {labels}?",
+    },
+    "sport": {
+        "with_what": "What did you use for {labels}, like a bike, shoes or a sports watch?",
+        "where": "Where did you do {labels}?",
+        "how_long": "How long did {labels} take?",
+    },
+    "social": {
+        "with_whom": "Who were you with during {labels}?",
+        "what": "What did you talk about or have during {labels}?",
+        "with_what": "Did you use anything for {labels}, like your phone?",
+        "where": "Where was {labels}?",
+    },
+    "activity": {
+        "what": "What exactly did you do or get during {labels}?",
+        "with_what": "What did you use for {labels}?",
+        "where": "Where was {labels}?",
+    },
+    "personal_care": {
+        "with_what": "Did you use anything for {labels}, like an alarm, a towel or a toothbrush?",
+        "where": "Where was {labels}?",
+    },
+}
+# Used when a role is not in ROLE_QUESTIONS for the group
 ROLE_TEMPLATES = {
     "what": "What did you have or do during {labels}?",
     "with_what": "What did you use for {labels}?",
@@ -179,8 +231,13 @@ ROLE_TEMPLATES = {
 }
 
 
+def role_question(role: str, group: str, labels: str) -> str:
+    template = ROLE_QUESTIONS.get(group, {}).get(role) or ROLE_TEMPLATES.get(role, "Can you tell me more about {labels}?")
+    return template.format(labels=labels)
+
+
 def question_for(gaps: list, timeline: Timeline) -> str:
-    """A simple question for a group of gaps from group_top_question. A3 replaces these templates."""
+    """The question for a group of gaps from group_top_question."""
     if not gaps:
         return "Is there anything else you did today?"
     top = gaps[0]
@@ -196,4 +253,4 @@ def question_for(gaps: list, timeline: Timeline) -> str:
         return f"What time was {labels}?"
     if top.kind == "vague_when":
         return f"Do you remember what time {labels} {'was' if len(gaps) == 1 else 'were'}?"
-    return ROLE_TEMPLATES.get(top.role, "Can you tell me more about {labels}?").format(labels=labels)
+    return role_question(top.role, top.group, labels)

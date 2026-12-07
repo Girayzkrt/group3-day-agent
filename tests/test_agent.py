@@ -72,7 +72,8 @@ def test_same_gap_is_not_asked_twice(tmp_path):
 
 def test_stops_after_empty_continues_and_anything_else_then_saves(tmp_path):
     extractor = ScriptedExtractor({"Breakfast at 8 in the kitchen.": [
-        slots("breakfast", start_time="08:00", how_long=20, what=["toast"], with_what=["plate"], where=["kitchen"])]})
+        slots("breakfast", start_time="08:00", how_long=20, what=["toast"], with_what=["plate"], where=["kitchen"],
+              with_whom=["Lotte"])]})
     agent = DayAgent(extractor, output_folder=str(tmp_path), ask_home=False)
     agent.start()
     agent.respond("Emma")
@@ -156,3 +157,54 @@ def test_works_with_run_interview_style_loop(tmp_path):
     assert agent.done
     assert list(agent.day) == ["event1"]
     assert agent.day["event1"]["what"] == ["yoghurt"] and agent.day["event1"]["with_what"] == ["bowl"]
+
+
+def test_asks_one_detail_of_the_new_event_while_walking(monkeypatch):
+    monkeypatch.setattr(agent_module, "ASK_DETAIL_WHILE_WALKING", True)
+    extractor = ScriptedExtractor({
+        "Lunch at 12 with Mila.": [slots("lunch", start_time="12:00", how_long=30, with_whom=["Mila"], where=["canteen"])],
+        "A sandwich. Then I went to the library.": [slots("lunch", what=["sandwich"]),
+                                                    slots("studying", "study", start_time="12:30", how_long=60,
+                                                          what=["notes"], with_whom=["Jonas"], with_what=["laptop"],
+                                                          where=["library"])],
+    })
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    # lunch misses what (asked first for a meal) and with_what: one detail, in front of the walk question
+    assert agent.respond("Lunch at 12 with Mila.") == \
+        "What did you eat and drink for lunch? And what did you do after lunch, around 12:30?"
+    # the answer fills lunch and adds a complete event: no detail left about the events of this answer
+    assert agent.respond("A sandwich. Then I went to the library.") == \
+        "And what did you do after studying, around 13:30?"
+    assert agent.day["event1"]["what"] == ["sandwich"]
+
+
+def test_answer_to_a_detail_question_fills_the_event_instead_of_adding_one(monkeypatch):
+    monkeypatch.setattr(agent_module, "ASK_DETAIL_WHILE_WALKING", True)
+    extractor = ScriptedExtractor({
+        "I showered at 7.": [slots("showering", "personal_care", start_time="07:00", how_long=15, where=["bathroom"])],
+        "I used a towel for my shower.": [slots("shower", "personal_care", with_what=["towel"])],
+    })
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    assert agent.respond("I showered at 7.").startswith("Did you use anything for showering")
+    agent.respond("I used a towel for my shower.")
+    assert len(agent.day) == 1 and agent.day["event1"]["with_what"] == ["towel"]
+
+
+def test_answer_to_after_question_without_a_time_gets_the_offered_time(monkeypatch):
+    monkeypatch.setattr(agent_module, "ASSUME_CONTINUE_TIME", True)
+    extractor = ScriptedExtractor({
+        "Woke up at 7.": [slots("waking up", "personal_care", start_time="07:00", how_long=10, with_what=["alarm"],
+                                where=["bedroom"])],
+        "Then we had breakfast.": [slots("breakfast", part_of_day="morning", how_long=20, what=["toast"],
+                                         with_whom=["Lotte"], with_what=["plate"], where=["kitchen"])],
+    })
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    assert agent.respond("Woke up at 7.") == "And what did you do after waking up, around 07:10?"
+    assert agent.respond("Then we had breakfast.") == "And what did you do after breakfast, around 07:30?"
+    assert agent.day["event2"]["when"][0] == "07:10"
