@@ -23,8 +23,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, Optional
 
+from cltl.day_agent.confirmation import (ECHO_ROLES, confirmation_style, echo_text, is_correction,
+                                         match_echoed)
 from cltl.day_agent.gaps import DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps
-from cltl.day_agent.timeline import Event, Timeline, get_words
+from cltl.day_agent.timeline import Event, Timeline, get_words, merge_into
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Limits and the stopping rule (A5, first version)
@@ -194,6 +196,8 @@ class LLMExtractor:
             how_long that makes it end then.
             Only use what the user said: an empty list for a slot that was not mentioned, never ["alone"] or
             ["herself"]. Do not make things up. If the answer is about no activity, return an empty list.
+            If the user corrects a time or a place the agent repeated ("No, it was at 9"), give that activity with
+            the SAME event_label and the corrected value.
             """
         if context.known_events:
             text += "\nActivities already noted:\n" + "\n".join(f"- {line}" for line in context.known_events)
@@ -260,6 +264,9 @@ class DayAgent:
         self.asked_anything_else = False
         self.last_was_continue = False
         self.empty_continues = 0
+        # A4: events whose time/place the last question echoed, as (event_id, roles)
+        self.echoed = []
+        self.carried_added = 0
         self.last_confidence = None
         self.path = None
 
@@ -323,8 +330,21 @@ class DayAgent:
         return self.ask(DAY_QUESTION.format(name_part=""))
 
     def _on_events(self, utterance):
-        added = self.extract(utterance)
-        return self.next_question(added)
+        correcting = bool(self.echoed) and is_correction(utterance)
+        added, touched = self.extract(utterance, correcting)
+        added += self.carried_added
+        self.carried_added = 0
+        style = confirmation_style(self.last_confidence)
+        echo = echo_text([(self.timeline.events[i], roles) for i, roles in touched], style)
+        if echo and style == "explicit" and self.answers < MAX_ANSWERS:
+            # its own question; the next question waits, and the new events still count for the walk forward
+            self.echoed, self.carried_added = touched, added
+            return self.ask(echo)
+        question = self.next_question(added)
+        if echo and not self.done:
+            self.echoed = touched
+            return self.ask(f"{echo} {question}")
+        return question
 
     # ---- helpers
 
@@ -340,17 +360,35 @@ class DayAgent:
             lines.append(f"{event.event_label} ({event.event_type}), {time}{length}")
         return lines
 
-    def extract(self, utterance: str) -> int:
-        """Extract the events in the answer and merge them into the timeline. Returns the number of NEW events."""
+    def extract(self, utterance: str, correcting: bool = False) -> tuple:
+        """Extract the events in the answer and merge them into the timeline. When the answer corrects the echo (A4),
+        an event about an echoed event overwrites its time/place instead. Returns (number of NEW events, touched)
+        where touched lists (event_id, roles) whose time or place this answer set or changed."""
         context = ExtractionContext(self.name, self.home, self.question, utterance, self.known_events())
         turn = {"turn_id": self.turn_id, "utterance": utterance}
+        before = {i: (list(e.when), list(e.where)) for i, e in self.timeline.events.items()}
+        echoed = [(i, self.timeline.events[i]) for i, _ in self.echoed if i in self.timeline.events]
+        self.echoed = []
         added = 0
         for slots in self.extractor(context):
             if not slots.get("event_label"):
                 continue
-            _, merged = self.timeline.add_or_merge(event_from_slots(slots, self.name, turn))
+            event = event_from_slots(slots, self.name, turn)
+            target = match_echoed(event, echoed) if correcting else None
+            if target:
+                self.timeline.correct(target, event, ECHO_ROLES)
+                merge_into(self.timeline.events[target], event)  # other roles: only fill, as in A1
+                continue
+            _, merged = self.timeline.add_or_merge(event)
             added += not merged
-        return added
+        touched = []
+        for event_id, event in self.timeline.events.items():
+            old_when, old_where = before.get(event_id, ([], []))
+            roles = [role for role, old in (("when", old_when), ("where", old_where))
+                     if getattr(event, role) and getattr(event, role) != old]
+            if roles:
+                touched.append((event_id, roles))
+        return added, touched
 
     def open_gaps(self) -> list:
         return [gap for gap in rank_gaps(self.timeline) if self.asked.get(gap_key(gap), 0) < MAX_ASKS_PER_GAP]

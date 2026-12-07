@@ -1,0 +1,74 @@
+from cltl.day_agent.agent import DayAgent
+from cltl.day_agent.confirmation import confirmation_style, echo_text, is_correction
+from cltl.day_agent.timeline import Event
+
+from test_agent import ScriptedExtractor, slots
+
+
+def breakfast():
+    return Event(event_type="meal", event_label="breakfast", when=["08:00", "8 o'clock", "morning"],
+                 where=["kitchen", "flat"])
+
+
+def test_style_per_confidence():
+    assert confirmation_style("low") == "explicit"
+    assert confirmation_style("medium") == "implicit"
+    assert confirmation_style("high") == confirmation_style("very_high") == "none"
+    assert confirmation_style(None) == "none"  # the simulated user gives no confidence
+
+
+def test_echo_only_time_and_place():
+    event = breakfast()
+    event.what = ["toast"]
+    assert echo_text([(event, ["when", "where"])], "implicit") == "Breakfast at 8 o'clock in kitchen."
+    assert echo_text([(event, ["when"])], "explicit") == "Did I get that right: breakfast at 8 o'clock?"
+    assert echo_text([(event, ["when"])], "none") == ""
+
+
+def test_correction_cues():
+    assert is_correction("No, it was nine.")
+    assert is_correction("Actually at half past eight")
+    assert is_correction("I said the office, not the kitchen")
+    assert not is_correction("Yes, and then I cycled to work.")
+
+
+def agent_with(script):
+    agent = DayAgent(ScriptedExtractor(script), output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    return agent
+
+
+def test_medium_confidence_echoes_in_front_of_the_next_question():
+    agent = agent_with({"Breakfast at 8 in the kitchen.": [
+        slots("breakfast", start_time="08:00", how_long=20, where=["kitchen"])]})
+    question = agent.respond("Breakfast at 8 in the kitchen.", confidence="medium")
+    assert question == "Breakfast at 8 o'clock in kitchen. And what did you do after breakfast, around 08:20?"
+
+
+def test_high_confidence_does_not_echo():
+    agent = agent_with({"Breakfast at 8 in the kitchen.": [
+        slots("breakfast", start_time="08:00", how_long=20, where=["kitchen"])]})
+    assert agent.respond("Breakfast at 8 in the kitchen.", confidence="high") == \
+        "And what did you do after breakfast, around 08:20?"
+
+
+def test_correction_overwrites_echoed_time_but_not_other_roles():
+    agent = agent_with({
+        "Breakfast at 5 with toast.": [slots("breakfast", start_time="05:00", how_long=20, what=["toast"])],
+        "No, it was at 9.": [slots("breakfast", start_time="09:00", what=["jam"])],
+    })
+    agent.respond("Breakfast at 5 with toast.", confidence="low")
+    assert agent.question == "Did I get that right: breakfast at 5 o'clock?"
+    agent.respond("No, it was at 9.")
+    assert len(agent.day) == 1  # corrected, not a second breakfast
+    event = agent.day["event1"]
+    assert event["when"][0] == "09:00" and event["how_long"] == 20
+    assert event["what"] == ["toast", "jam"]  # not an echoed role: only added to, never overwritten
+    assert [t["turn_id"] for t in event["human_turn"]] == [4, 6]
+
+
+def test_explicit_confirmation_then_yes_goes_on():
+    agent = agent_with({"Breakfast at 8.": [slots("breakfast", start_time="08:00", how_long=20)]})
+    assert agent.respond("Breakfast at 8.", confidence="low") == "Did I get that right: breakfast at 8 o'clock?"
+    assert agent.respond("Yes.", confidence="high") == "And what did you do after breakfast, around 08:20?"

@@ -335,6 +335,22 @@ class Timeline:
         self.events[event_id] = event
         return event_id
 
+    def correct(self, event_id: str, candidate: Event, roles) -> list:
+        """Overwrite `roles` of an event with the candidate's values, where the candidate has them (A4: the user
+        corrected what the agent repeated). The only place where a filled value is replaced. Returns the roles
+        that changed."""
+        target = self.events[event_id]
+        changed = []
+        for role in roles:
+            value = getattr(candidate, role)
+            if value and value != getattr(target, role):
+                setattr(target, role, list(value) if isinstance(value, list) else value)
+                changed.append(role)
+        seen = {turn.get("turn_id") for turn in target.human_turn}
+        target.human_turn.extend(t for t in candidate.human_turn if t.get("turn_id") not in seen)
+        target.refresh_time()
+        return changed
+
     def sorted_events(self) -> list[tuple[str, Event]]:
         """(event_id, event) in time order; events without a time last, in the order they were added."""
         timed = [(i, e) for i, e in self.events.items() if e.has_time]
