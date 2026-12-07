@@ -180,3 +180,13 @@ def test_gold_day_told_twice_merges_every_event(example_day):
     second = [timeline.add_or_merge(event) for event in gold_events(example_day)]
     assert all(merged for _, merged in second)
     assert [event_id for event_id, _ in second] == first_ids
+
+
+def test_different_label_and_different_start_is_a_different_event():
+    """From a simulated run: 'shift handover' at 07:15 was merged into 'shift' at 06:45."""
+    timeline = Timeline()
+    timeline.add_or_merge(Event(event_type="work", event_label="shift", when=["06:45"]))
+    _, merged = timeline.add_or_merge(Event(event_type="work", event_label="shift handover", when=["07:15"]))
+    assert not merged
+    _, merged = timeline.add_or_merge(Event(event_type="work", event_label="shift", when=["06:50"], where=["ward"]))
+    assert merged  # same label, close start: still the same event

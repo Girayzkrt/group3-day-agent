@@ -30,6 +30,10 @@ UNKNOWN_TIME_SIMILARITY = 0.5
 # labels are. Without this veto, an identical label alone (0.6 x 1.0) passes the threshold: "coffee" at 09:00 and
 # "coffee" at 15:00 would become one event.
 TIME_VETO = 0.0
+# Two events with DIFFERENT labels and exact start times further apart than this are different events, however much
+# the labels overlap: "shift" at 06:45 and "shift handover" at 07:15 (found in a simulated run, see design notes).
+# A follow-up about the same event either reuses its label (the extractor is told to) or has the same start.
+SAME_START_TOLERANCE_MIN = 10
 # Event types that count as "not sure yet" when they come from a photo: such a seed may merge with any type
 UNCERTAIN_TYPES = {"", "special", "other", "unknown"}
 
@@ -300,6 +304,10 @@ class Timeline:
             return None
         time_sim = time_similarity(existing, candidate)
         if existing.has_time and candidate.has_time and time_sim <= TIME_VETO:
+            return None
+        if (existing.time_exact and candidate.time_exact
+                and get_words(existing.event_label) != get_words(candidate.event_label)
+                and abs(existing.start_min - candidate.start_min) > SAME_START_TOLERANCE_MIN):
             return None
         return LABEL_WEIGHT * self.label_similarity(existing, candidate) + TIME_WEIGHT * time_sim
 

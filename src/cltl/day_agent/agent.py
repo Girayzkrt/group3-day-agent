@@ -388,8 +388,11 @@ class DayAgent:
         timed = [e for e in self.timeline.events.values() if e.time_exact]
         if not timed:
             return None, None
-        ends = [(e.end_min if e.end_min is not None else e.start_min + DEFAULT_DURATION_MIN, e) for e in timed]
-        return max(ends, key=lambda item: item[0])
+        # ties: the event that started last, then the one added last ("shift" after "cycling", both at 06:45)
+        ends = [(e.end_min if e.end_min is not None else e.start_min + DEFAULT_DURATION_MIN, e.start_min, n, e)
+                for n, e in enumerate(timed)]
+        end, _, _, event = max(ends, key=lambda item: item[:3])
+        return end, event
 
     def day_is_open(self) -> bool:
         """Whether to ask 'what did you do after ...?': the day is not over yet and walking on still brings events."""
