@@ -1,0 +1,376 @@
+"""DayAgent: rebuilds one day through conversation, using the timeline (A1) and the gap ranking (A2).
+
+It has the interface of the course's simulated user loop (run_interview): start(), respond(utterance), finish(),
+done and day. respond() writes no files and uses no event bus, so the robot service (B) can call it directly; the only
+outside call it makes is the extractor, which by default asks the LLM for the events in the answer.
+
+The conversation:
+1. Ask the name (and the home town, for the most general values of `where`).
+2. "Tell me about your day." Every answer goes through the extractor; each extracted event goes through
+   Timeline.add_or_merge, so a later answer fills an event instead of adding it twice.
+3. Ask about the top gap (rank_gaps -> group_top_question -> question_for), one question for up to 3 events.
+4. Stop (temporary rule, A5 replaces it): MAX_EVENTS events, MAX_ANSWERS answers, or no gaps left after one last
+   "anything else?". finish() saves the day as course JSON.
+
+Placeholders for later tasks: question wording (A3, gaps.question_for), confirmation with the ASR confidence (A4, the
+`confidence` argument is stored but not used yet), the stopping rule (A5), photos opening the talk (B4).
+"""
+
+import json
+import os
+import re
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Callable, Optional
+
+from cltl.day_agent.gaps import TYPE_GROUPS, group_top_question, question_for, rank_gaps
+from cltl.day_agent.timeline import Event, Timeline
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Limits (temporary stopping rule until A5)
+# ---------------------------------------------------------------------------------------------------------------------
+
+MAX_EVENTS = 20
+MAX_ANSWERS = 25
+# How often the agent may ask about the same gap; after that it moves on (e.g. the user does not remember)
+MAX_ASKS_PER_GAP = 1
+# Ask "anything else?" once when no gaps are left, so a short first answer does not end the talk
+ASK_ANYTHING_ELSE = True
+# Ask where the user lives: the example days end every `where` with the town, country and continent
+ASK_HOME = True
+DEFAULT_OUTPUT_FOLDER = "output"
+
+# The event types of the example days (the LLM must pick one of these)
+EVENT_TYPES = sorted(TYPE_GROUPS)
+FALLBACK_TYPE = "special"
+
+# From the course's DayInterviewer (cltl/ma-communicative-robots, src/cltl/demo_chatbot/day_interviewer.py)
+STOP_WORDS = {"stop", "quit", "exit", "bye", "goodbye", "done", "end", "finish", "finished", "the end",
+              "that's all", "that is all", "enough", "stop please", "please stop", "i want to stop"}
+NOT_OTHERS = {"alone", "nobody", "no one", "none", "myself", "herself", "himself", "themselves", "themself", "self"}
+LIST_SLOTS = ["what", "with_what", "with_whom", "where"]
+PARTS = ["night", "morning", "midday", "afternoon", "evening"]
+NAME_PATTERN = re.compile(r"\b(?i:my name is|i am|i'm|this is|call me|it's|it is)\s+([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)?)")
+
+OPENING = "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?"
+HOME_QUESTION = "Nice to meet you, {name}. Where do you live? The town and the country are enough."
+DAY_QUESTION = "Thank you{name_part}. Tell me about your day: what did you do, from the moment you woke up?"
+ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Time phrases as in the example days (copied from DayInterviewer.make_when and its helpers)
+# ---------------------------------------------------------------------------------------------------------------------
+
+NUMBER_WORDS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"]
+MINUTE_WORDS = {5: "five", 10: "ten", 15: "quarter", 20: "twenty", 25: "twenty-five", 30: "half"}
+PARTS_OF_DAY = [(5, "in the middle of the night", "night"), (9, "early in the morning", "morning"),
+                (11, "in the morning", "morning"), (12, "late in the morning", "morning"),
+                (13, "around noon", "midday"), (15, "early in the afternoon", "afternoon"),
+                (17, "late in the afternoon", "afternoon"), (19, "early in the evening", "evening"),
+                (21, "in the evening", "evening"), (24, "late in the evening", "evening")]
+
+
+def spoken_time(hour, minute):
+    if minute == 0:
+        return None
+    if minute <= 30:
+        words = MINUTE_WORDS.get(minute, f"{minute} minute{'s' if minute > 1 else ''}")
+        return f"{words} past {NUMBER_WORDS[hour % 12]}"
+    words = MINUTE_WORDS.get(60 - minute, f"{60 - minute} minute{'s' if 60 - minute > 1 else ''}")
+    return f"{words} to {NUMBER_WORDS[(hour + 1) % 12]}"
+
+
+def nearest_hour(hour, minute):
+    return (hour + (1 if minute > 30 else 0)) % 12 or 12
+
+
+def make_when(start_time):
+    """e.g. '05:45' -> ['05:45', 'quarter to six', "6 o'clock", 'early in the morning', 'morning']."""
+    hour, minute = [int(part) for part in start_time.split(":")]
+    when = [start_time]
+    if spoken_time(hour, minute):
+        when.append(spoken_time(hour, minute))
+    when.append(f"{nearest_hour(hour, minute)} o'clock")
+    for before, phrase, part in PARTS_OF_DAY:
+        if hour < before:
+            when.extend([phrase, part])
+            break
+    return when
+
+
+def parse_name(text):
+    match = NAME_PATTERN.search(text)
+    if match:
+        return match.group(1)
+    return " ".join(re.findall(r"[\w'-]+", text)[:3]) or "the user"
+
+
+def format_minutes(minutes):
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Extraction: answer -> event slots
+# ---------------------------------------------------------------------------------------------------------------------
+
+@dataclass
+class ExtractionContext:
+    """What the extractor gets for one answer."""
+    name: str
+    home: str
+    question: str
+    answer: str
+    known_events: list = field(default_factory=list)  # one line per event already on the timeline
+
+
+def get_event_schema(event_types):
+    string_list = {"anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}]}
+    properties = {"event_type": {"type": "string", "enum": event_types},
+                  "event_label": {"type": "string"},
+                  "description": {"type": "string"},
+                  "what": string_list, "with_what": string_list, "with_whom": string_list, "where": string_list,
+                  "start_time": {"anyOf": [{"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"}, {"type": "null"}]},
+                  "part_of_day": {"anyOf": [{"type": "string", "enum": PARTS}, {"type": "null"}]},
+                  "how_long": {"anyOf": [{"type": "integer"}, {"type": "null"}]}}
+    event = {"type": "object", "properties": properties, "required": list(properties)}
+    return {"type": "object", "required": ["events"], "properties": {"events": {"type": "array", "items": event}}}
+
+
+def parse_json(text):
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", text, re.DOTALL)
+        return json.loads(match.group(0)) if match else {}
+
+
+class LLMExtractor:
+    """Asks an OpenAI-compatible server (llama.cpp) for the events in one answer. The client and model are given by
+    the caller: this module does not know the server URL."""
+
+    def __init__(self, client, model, event_types=EVENT_TYPES, examples=()):
+        self.client = client
+        self.model = model
+        self.event_types = list(event_types)
+        self.examples = list(examples)
+        self.schema = get_event_schema(self.event_types)
+
+    def instruction(self, context: ExtractionContext) -> str:
+        home = context.home or "an unknown town"
+        text = f"""
+            You extract the activities of {context.name} from one answer in an interview about {context.name}'s day.
+            {context.name} lives in {home}. Write about {context.name} in the third person.
+
+            Return a JSON object with a list of events, one per activity in the answer, in the order they happened.
+            Each event has the slots:
+            - event_type: one of {", ".join(self.event_types)}
+            - event_label: a short label, e.g. "breakfast" or "cycling to work"
+            - description: one short sentence about the activity without the subject
+            - what: the things the activity was about: food, objects, topics
+            - with_what: the tools, devices or vehicles that were used
+            - with_whom: the people or animals that took part, with their relation if known, e.g. ["his colleague Tom"]
+            - where: the place from the most specific to the most general, ending with the town, country and continent
+            - start_time: the clock time it started as "HH:MM" in 24 hours, null if not said
+            - part_of_day: night, morning, midday, afternoon or evening if said without a clock time, else null
+            - how_long: the duration in minutes, null if not said
+
+            The answer can be about an activity that was already noted (see the list below). Then use the SAME
+            event_label and only fill what the answer adds, e.g. a time or a duration. If the user says yes to a
+            question such as "Did the lecture go on until 11:10?", give the lecture with its start_time and the
+            how_long that makes it end then.
+            Only use what the user said: an empty list for a slot that was not mentioned, never ["alone"] or
+            ["herself"]. Do not make things up. If the answer is about no activity, return an empty list.
+            """
+        if context.known_events:
+            text += "\nActivities already noted:\n" + "\n".join(f"- {line}" for line in context.known_events)
+        if self.examples:
+            text += "\n\nExamples of events from other people:\n\n" + "\n\n".join(self.examples)
+        return text
+
+    def __call__(self, context: ExtractionContext) -> list:
+        messages = [{"role": "system", "content": self.instruction(context)},
+                    {"role": "user", "content": f"Agent: {context.question}\nUser: {context.answer}\n\nJSON:"}]
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model, temperature=0, messages=messages,
+                response_format={"type": "json_schema", "json_schema": {"name": "events", "schema": self.schema}})
+            return parse_json(response.choices[0].message.content).get("events", [])
+        except Exception as error:  # the conversation goes on without the events of this answer
+            print("Could not extract the events:", error)
+            return []
+
+
+def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES) -> Event:
+    """An Event from the extractor's slots, with `when` written as in the example days."""
+    start_time = slots.get("start_time")
+    if start_time and re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", start_time):
+        when = make_when(start_time)
+    else:
+        when = [slots["part_of_day"]] if slots.get("part_of_day") in PARTS else []
+    how_long = slots.get("how_long")
+    lists = {slot: [str(value) for value in (slots.get(slot) or [])] for slot in LIST_SLOTS}
+    not_others = NOT_OTHERS | {name.lower()}
+    lists["with_whom"] = [person for person in lists["with_whom"] if person.lower() not in not_others]
+    event_type = slots.get("event_type")
+    return Event(event_type=event_type if event_type in event_types else FALLBACK_TYPE,
+                 event_label=slots.get("event_label") or "", who=[name], description=slots.get("description") or "",
+                 when=when, how_long=how_long if isinstance(how_long, int) and how_long > 0 else None,
+                 human_turn=[turn], **lists)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The agent
+# ---------------------------------------------------------------------------------------------------------------------
+
+def gap_key(gap):
+    """Identifies a gap across turns, to count how often it was asked."""
+    if gap.kind == "empty_stretch":
+        return gap.kind, gap.start_min, gap.end_min
+    return gap.kind, gap.role, tuple(gap.event_ids)
+
+
+class DayAgent:
+    def __init__(self, extractor: Callable[[ExtractionContext], list], output_folder: Optional[str] = DEFAULT_OUTPUT_FOLDER,
+                 ask_home: bool = ASK_HOME):
+        self.extractor = extractor
+        self.output_folder = output_folder
+        self.ask_home = ask_home
+        self.timeline = Timeline()
+        self.state = "name"
+        self.name = "the user"
+        self.home = ""
+        self.question = ""
+        self.turn_id = 0
+        self.answers = 0
+        self.asked = {}
+        self.asked_anything_else = False
+        self.last_confidence = None
+        self.path = None
+
+    # ---- the simulated-user interface
+
+    @property
+    def done(self) -> bool:
+        return self.state == "done"
+
+    @property
+    def day(self) -> dict:
+        return self.timeline.to_course_json()
+
+    def start(self) -> str:
+        self.turn_id = 1
+        return self.ask(OPENING)
+
+    def respond(self, utterance: str, confidence: Optional[str] = None) -> str:
+        """The answer of the user -> the next question, or the closing line. No file or bus I/O."""
+        utterance = utterance.strip()
+        self.turn_id += 1
+        self.answers += 1
+        self.last_confidence = confidence  # A4 will use it
+        if utterance.lower().strip(".! ") in STOP_WORDS:
+            reply = self.finish()
+        else:
+            reply = getattr(self, f"_on_{self.state}")(utterance)
+        self.turn_id += 1
+        return reply
+
+    def finish(self) -> str:
+        self.state = "done"
+        if not self.timeline.events:
+            return "Thank you! You did not tell me about any activities, so there is nothing to save."
+        if self.output_folder:
+            self.save()
+        return f"Thank you for telling me about your day, {self.name}! {self.summary()}"
+
+    def add_photo_events(self, events: list) -> list:
+        """Seed events from photos (B3): each one is merged into the timeline with source='photo'."""
+        ids = []
+        for data in events:
+            event = data if isinstance(data, Event) else Event.from_dict(data, source="photo")
+            event.source = "photo"
+            ids.append(self.timeline.add_or_merge(event)[0])
+        return ids
+
+    # ---- states
+
+    def _on_name(self, utterance):
+        self.name = parse_name(utterance)
+        if self.ask_home:
+            self.state = "home"
+            return self.ask(HOME_QUESTION.format(name=self.name))
+        self.state = "events"
+        return self.ask(DAY_QUESTION.format(name_part=f", {self.name}"))
+
+    def _on_home(self, utterance):
+        self.home = utterance.strip(" .")
+        self.state = "events"
+        return self.ask(DAY_QUESTION.format(name_part=""))
+
+    def _on_events(self, utterance):
+        added = self.extract(utterance)
+        return self.next_question(added)
+
+    # ---- helpers
+
+    def ask(self, question: str) -> str:
+        self.question = question
+        return question
+
+    def known_events(self) -> list:
+        lines = []
+        for _, event in self.timeline.sorted_events():
+            time = format_minutes(event.start_min) if event.time_exact else (event.when[0] if event.when else "time unknown")
+            length = f", {event.how_long} min" if event.how_long else ""
+            lines.append(f"{event.event_label} ({event.event_type}), {time}{length}")
+        return lines
+
+    def extract(self, utterance: str) -> int:
+        """Extract the events in the answer and merge them into the timeline. Returns the number of NEW events."""
+        context = ExtractionContext(self.name, self.home, self.question, utterance, self.known_events())
+        turn = {"turn_id": self.turn_id, "utterance": utterance}
+        added = 0
+        for slots in self.extractor(context):
+            if not slots.get("event_label"):
+                continue
+            _, merged = self.timeline.add_or_merge(event_from_slots(slots, self.name, turn))
+            added += not merged
+        return added
+
+    def open_gaps(self) -> list:
+        return [gap for gap in rank_gaps(self.timeline) if self.asked.get(gap_key(gap), 0) < MAX_ASKS_PER_GAP]
+
+    def next_question(self, added: int) -> str:
+        if len(self.timeline) >= MAX_EVENTS or self.answers >= MAX_ANSWERS:
+            return self.finish()
+        gaps = self.open_gaps()
+        if not gaps:
+            # one "anything else?" when the gaps run out; ask again only if it brought something new
+            if ASK_ANYTHING_ELSE and (not self.asked_anything_else or added):
+                self.asked_anything_else = True
+                return self.ask(ANYTHING_ELSE)
+            return self.finish()
+        group = group_top_question(gaps)
+        for gap in group:
+            self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
+        return self.ask(question_for(group, self.timeline))
+
+    def summary(self) -> str:
+        n = len(self.timeline)
+        timed = [e for e in self.timeline.events.values() if e.time_exact]
+        if not timed:
+            return f"I noted {n} activit{'y' if n == 1 else 'ies'}."
+        first = min(e.start_min for e in timed)
+        last = max(e.end_min if e.end_min is not None else e.start_min for e in timed)
+        return (f"I noted {n} activit{'y' if n == 1 else 'ies'}, "
+                f"from {format_minutes(first)} to {format_minutes(last)}.")
+
+    def save(self) -> str:
+        """Write the day as course JSON to output_folder. Coreference chains are added by C (coref.py)."""
+        os.makedirs(self.output_folder, exist_ok=True)
+        if not self.path:
+            slug = re.sub(r"[^a-z0-9]+", "_", self.name.lower()).strip("_")[:40] or "user"
+            self.path = os.path.join(self.output_folder, f"day_{slug}_day_agent_{datetime.now():%Y%m%d_%H%M%S}.json")
+        with open(self.path, "w", encoding="utf-8") as file:
+            json.dump(self.day, file, indent=2, ensure_ascii=False)
+        return self.path
