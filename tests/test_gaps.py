@@ -138,3 +138,21 @@ def test_questions():
         "What did you do between 08:30 and 10:30?"
     timeline, _ = make_timeline(Event(event_type="meal", event_label="lunch", when=["12:30"], with_what=["fork"]))
     assert question_for(group_top_question(rank_gaps(timeline)), timeline) == "What did you have or do during lunch?"
+
+
+# ---------------------------------------------------------------- events without a duration
+
+def test_event_without_duration_is_taken_to_last_the_default():
+    # 09:00 + 30 min default = 09:30, so 10:15 leaves only 45 minutes: no stretch
+    timeline, _ = make_timeline(full("study", "lecture", ["09:00"], how_long=None), full("meal", "coffee", ["10:15"]))
+    assert not [g for g in rank_gaps(timeline) if g.kind == "empty_stretch"]
+
+
+def test_stretch_after_event_without_duration_asks_if_it_went_on():
+    timeline, _ = make_timeline(full("study", "the lecture", ["09:00"], how_long=None),
+                                full("work", "the meeting", ["11:10"]))
+    group = group_top_question(rank_gaps(timeline))
+    assert group[0].kind == "empty_stretch" and group[0].duration_assumed
+    assert (group[0].start_min, group[0].end_min) == (9 * 60 + 30, 11 * 60 + 10)
+    assert question_for(group, timeline) == \
+        "Did the lecture go on until 11:10, or did you do something else in between?"

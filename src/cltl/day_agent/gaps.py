@@ -22,6 +22,8 @@ from cltl.day_agent.timeline import Event, Timeline
 
 # A stretch between two timed events this long or longer, with nothing in it, is a gap
 MIN_STRETCH_MIN = 60
+# An event without how_long is taken to last this long when looking for empty stretches (median of the 100 gold events)
+DEFAULT_DURATION_MIN = 30
 # Priority = KIND_WEIGHTS[kind] + a bonus below TIER_BONUS_MAX, so a kind never overtakes a higher kind
 KIND_WEIGHTS = {"no_when": 4.0, "empty_stretch": 3.0, "vague_when": 2.0, "missing_role": 1.0}
 TIER_BONUS_MAX = 0.99
@@ -67,6 +69,8 @@ class Gap:
     priority: float = 0.0
     start_min: Optional[int] = None
     end_min: Optional[int] = None
+    # empty_stretch only: the event before the stretch has no how_long, so it may really fill the stretch
+    duration_assumed: bool = False
 
 
 def required_roles(event_type: str) -> list:
@@ -95,21 +99,26 @@ def find_time_gaps(timeline: Timeline) -> list:
 
 def find_empty_stretches(timeline: Timeline) -> list:
     """Stretches of MIN_STRETCH_MIN or more between the first and the last exactly timed event that no event covers.
-    An event covers start..end when its duration is known, otherwise only its start. Parts of the day are not used:
-    'afternoon' would cover 6 hours and hide every gap in it."""
+    An event covers start..end; without how_long it is taken to last DEFAULT_DURATION_MIN. Parts of the day are not
+    used: 'afternoon' would cover 6 hours and hide every gap in it."""
     timed = sorted(((i, e) for i, e in timeline.events.items() if e.time_exact), key=lambda item: item[1].start_min)
     gaps = []
     if not timed:
         return gaps
+
+    def coverage_end(event):
+        return event.end_min if event.end_min is not None else event.start_min + DEFAULT_DURATION_MIN
+
     covered_id, first = timed[0]
-    covered_until = first.end_min if first.end_min is not None else first.start_min
+    covered_until = coverage_end(first)
     for event_id, event in timed[1:]:
         length = event.start_min - covered_until
         if length >= MIN_STRETCH_MIN:
             bonus = TIER_BONUS_MAX * min(length / STRETCH_BONUS_FULL_MIN, 1.0)
             gaps.append(Gap("empty_stretch", [covered_id, event_id], None, KIND_WEIGHTS["empty_stretch"] + bonus,
-                            covered_until, event.start_min))
-        end = event.end_min if event.end_min is not None else event.start_min
+                            covered_until, event.start_min,
+                            duration_assumed=timeline.events[covered_id].how_long is None))
+        end = coverage_end(event)
         if end >= covered_until:
             covered_id, covered_until = event_id, end
     return gaps
@@ -176,7 +185,12 @@ def question_for(gaps: list, timeline: Timeline) -> str:
         return "Is there anything else you did today?"
     top = gaps[0]
     if top.kind == "empty_stretch":
-        return f"What did you do between {format_minutes(top.start_min)} and {format_minutes(top.end_min)}?"
+        until = format_minutes(top.end_min)
+        if top.duration_assumed:
+            # one question that gets either the duration of the event before, or what happened in between
+            before = timeline.events[top.event_ids[0]].event_label or "that"
+            return f"Did {before} go on until {until}, or did you do something else in between?"
+        return f"What did you do between {format_minutes(top.start_min)} and {until}?"
     labels = join_words([timeline.events[gap.event_ids[0]].event_label or "that" for gap in gaps])
     if top.kind == "no_when":
         return f"What time was {labels}?"
