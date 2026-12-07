@@ -70,18 +70,46 @@ def test_same_gap_is_not_asked_twice(tmp_path):
     assert second != first
 
 
-def test_stops_with_anything_else_then_saves(tmp_path):
+def test_stops_after_empty_continues_and_anything_else_then_saves(tmp_path):
     extractor = ScriptedExtractor({"Breakfast at 8 in the kitchen.": [
         slots("breakfast", start_time="08:00", how_long=20, what=["toast"], with_what=["plate"], where=["kitchen"])]})
     agent = DayAgent(extractor, output_folder=str(tmp_path), ask_home=False)
     agent.start()
     agent.respond("Emma")
-    assert agent.respond("Breakfast at 8 in the kitchen.") == agent_module.ANYTHING_ELSE
+    assert agent.respond("Breakfast at 8 in the kitchen.") == "And what did you do after breakfast, around 08:20?"
+    assert agent.respond("Nothing much.") == "And what did you do after breakfast, around 08:20?"
+    assert agent.respond("Really nothing.") == agent_module.ANYTHING_ELSE  # 2 empty continues: stop walking
     closing = agent.respond("No, that was it.")
     assert agent.done
     assert "1 activity, from 08:00 to 08:20" in closing
     saved = json.loads(open(agent.path, encoding="utf-8").read())
     assert saved["event1"]["event_label"] == "breakfast"
+
+
+def test_walks_the_day_forward_until_bedtime(tmp_path):
+    full = dict(how_long=30, what=["x"], with_what=["x"], with_whom=["x"], where=["x"])
+    extractor = ScriptedExtractor({
+        "Breakfast at 8.": [slots("breakfast", start_time="08:00", **full)],
+        "Work at 9.": [slots("work", "work", start_time="09:00", **full)],
+        "Went to bed at 11 pm.": [slots("going to bed", "personal_care", start_time="23:00", **full)],
+    })
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    assert agent.respond("Breakfast at 8.") == "And what did you do after breakfast, around 08:30?"
+    assert agent.respond("Work at 9.") == "And what did you do after work, around 09:30?"
+    # bedtime closes the day: the 09:30-23:00 stretch is asked, not "what did you do after"
+    assert agent.respond("Went to bed at 11 pm.") == "What did you do between 09:30 and 23:00?"
+
+
+def test_missing_times_come_before_walking_on_and_details_after(tmp_path):
+    extractor = ScriptedExtractor({"Breakfast at 8, then the gym.": [
+        slots("breakfast", start_time="08:00", how_long=20), slots("gym", "sport")]})
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    assert agent.respond("Breakfast at 8, then the gym.") == "What time was gym?"
+    assert agent.respond("No idea.") == "And what did you do after breakfast, around 08:20?"
 
 
 def test_stop_word_and_limits(tmp_path, monkeypatch):

@@ -23,18 +23,26 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, Optional
 
-from cltl.day_agent.gaps import TYPE_GROUPS, group_top_question, question_for, rank_gaps
-from cltl.day_agent.timeline import Event, Timeline
+from cltl.day_agent.gaps import DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps
+from cltl.day_agent.timeline import Event, Timeline, get_words
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Limits (temporary stopping rule until A5)
+# Limits and the stopping rule (A5, first version)
 # ---------------------------------------------------------------------------------------------------------------------
 
 MAX_EVENTS = 20
 MAX_ANSWERS = 25
 # How often the agent may ask about the same gap; after that it moves on (e.g. the user does not remember)
 MAX_ASKS_PER_GAP = 1
-# Ask "anything else?" once when no gaps are left, so a short first answer does not end the talk
+# Walk the day forward: "What did you do after <last activity>?" until the day is over. These gap kinds are asked
+# BEFORE walking on (they fix the timeline we have); the other kinds (details) only after the day is complete.
+CONTINUE_AFTER_KINDS = {"no_when", "empty_stretch"}
+# The day counts as over when an event ends at or after this time, or when an event is about going to bed
+END_OF_DAY_MIN = 22 * 60
+BEDTIME_WORDS = {"bed", "sleep", "sleeping", "asleep", "bedtime"}
+# Stop walking forward after this many "after ...?" answers in a row that bring no new event
+MAX_EMPTY_CONTINUES = 2
+# Ask "anything else?" once when no gaps are left, so the user can add what the agent missed
 ASK_ANYTHING_ELSE = True
 # Ask where the user lives: the example days end every `where` with the town, country and continent
 ASK_HOME = True
@@ -54,7 +62,8 @@ NAME_PATTERN = re.compile(r"\b(?i:my name is|i am|i'm|this is|call me|it's|it is
 
 OPENING = "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?"
 HOME_QUESTION = "Nice to meet you, {name}. Where do you live? The town and the country are enough."
-DAY_QUESTION = "Thank you{name_part}. Tell me about your day: what did you do, from the moment you woke up?"
+DAY_QUESTION = "Thank you{name_part}. Tell me about your day: when did you wake up, and what did you do after that?"
+CONTINUE_QUESTION = "And what did you do after {label}, around {time}?"
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
 
@@ -163,9 +172,13 @@ class LLMExtractor:
             {context.name} lives in {home}. Write about {context.name} in the third person.
 
             Return a JSON object with a list of events, one per activity in the answer, in the order they happened.
+            Waking up, getting up and going to bed are activities too: include them. Include an activity that is
+            only half described at the end of the answer, with what is known.
             Each event has the slots:
             - event_type: one of {", ".join(self.event_types)}
-            - event_label: a short label, e.g. "breakfast" or "cycling to work"
+            - event_label: a short noun phrase for the activity, e.g. "waking up", "breakfast", "lecture",
+              "cycling to work", "lunch with a friend". Not a past-tense sentence: "lunch", not "had lunch";
+              "lecture", not "attended a lecture"
             - description: one short sentence about the activity without the subject
             - what: the things the activity was about: food, objects, topics
             - with_what: the tools, devices or vehicles that were used
@@ -245,6 +258,8 @@ class DayAgent:
         self.answers = 0
         self.asked = {}
         self.asked_anything_else = False
+        self.last_was_continue = False
+        self.empty_continues = 0
         self.last_confidence = None
         self.path = None
 
@@ -341,19 +356,53 @@ class DayAgent:
         return [gap for gap in rank_gaps(self.timeline) if self.asked.get(gap_key(gap), 0) < MAX_ASKS_PER_GAP]
 
     def next_question(self, added: int) -> str:
+        """Order: fix the timeline we have (no time, empty stretches) -> walk the day forward -> details -> one
+        'anything else?' -> stop. Stop early at MAX_EVENTS events or MAX_ANSWERS answers."""
+        if self.last_was_continue:
+            self.empty_continues = 0 if added else self.empty_continues + 1
+        self.last_was_continue = False
         if len(self.timeline) >= MAX_EVENTS or self.answers >= MAX_ANSWERS:
             return self.finish()
         gaps = self.open_gaps()
-        if not gaps:
-            # one "anything else?" when the gaps run out; ask again only if it brought something new
-            if ASK_ANYTHING_ELSE and (not self.asked_anything_else or added):
-                self.asked_anything_else = True
-                return self.ask(ANYTHING_ELSE)
-            return self.finish()
+        if gaps and gaps[0].kind in CONTINUE_AFTER_KINDS:
+            return self.ask_gaps(gaps)
+        if self.day_is_open():
+            self.last_was_continue = True
+            return self.ask(self.continue_question())
+        if gaps:
+            return self.ask_gaps(gaps)
+        # one "anything else?" when the gaps run out; ask again only if it brought something new
+        if ASK_ANYTHING_ELSE and (not self.asked_anything_else or added):
+            self.asked_anything_else = True
+            return self.ask(ANYTHING_ELSE)
+        return self.finish()
+
+    def ask_gaps(self, gaps: list) -> str:
         group = group_top_question(gaps)
         for gap in group:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
         return self.ask(question_for(group, self.timeline))
+
+    def last_event(self):
+        """The exactly timed event that ends last (an event without how_long ends DEFAULT_DURATION_MIN later)."""
+        timed = [e for e in self.timeline.events.values() if e.time_exact]
+        if not timed:
+            return None, None
+        ends = [(e.end_min if e.end_min is not None else e.start_min + DEFAULT_DURATION_MIN, e) for e in timed]
+        return max(ends, key=lambda item: item[0])
+
+    def day_is_open(self) -> bool:
+        """Whether to ask 'what did you do after ...?': the day is not over yet and walking on still brings events."""
+        if self.empty_continues >= MAX_EMPTY_CONTINUES:
+            return False
+        if any(get_words(e.event_label) & BEDTIME_WORDS for e in self.timeline.events.values()):
+            return False
+        end, event = self.last_event()
+        return event is not None and end < END_OF_DAY_MIN
+
+    def continue_question(self) -> str:
+        end, event = self.last_event()
+        return CONTINUE_QUESTION.format(label=event.event_label or "that", time=format_minutes(end))
 
     def summary(self) -> str:
         n = len(self.timeline)
