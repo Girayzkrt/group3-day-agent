@@ -318,10 +318,14 @@ class Timeline:
         if best_id is not None and best_score >= MERGE_THRESHOLD:
             merge_into(self.events[best_id], candidate)
             return best_id, True
+        return self.add(candidate), False
+
+    def add(self, event: Event) -> str:
+        """Add an event without trying to merge it. Returns its id."""
         event_id = f"e{self._next_id}"
         self._next_id += 1
-        self.events[event_id] = candidate
-        return event_id, False
+        self.events[event_id] = event
+        return event_id
 
     def sorted_events(self) -> list[tuple[str, Event]]:
         """(event_id, event) in time order; events without a time last, in the order they were added."""
