@@ -77,3 +77,50 @@ def match_echoed(candidate: Event, echoed: list) -> Optional[str]:
     if best and words & get_words(best[1].event_label):
         return best[0]
     return None
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Name corrections ("Actually, her name is Alice"), added for the robot session
+# ---------------------------------------------------------------------------------------------------------------------
+
+NAME_PART = r"([A-Z][\w'-]*)"
+# "her name is Alice", "his name was Tom", "my friend's name is Sara", "I meant Alice"
+NEW_NAME_PATTERN = re.compile(r"\b(?:name\s+(?:is|was)|i\s+meant|it\s+was|it's|it\s+is|that's|that\s+is)\s+" + NAME_PART,
+                              re.IGNORECASE)
+# "not Anna", in "not Anna but Alice" / "it was not Anna, it was Alice"
+OLD_NAME_PATTERN = re.compile(r"\bnot\s+" + NAME_PART)
+OWN_NAME_PATTERN = re.compile(r"\bmy\s+name\s+(?:is|was)\s+" + NAME_PART, re.IGNORECASE)
+
+
+def _capitalized(match) -> Optional[str]:
+    name = match.group(1) if match else None
+    return name if name and name[0].isupper() else None
+
+
+def parse_name_correction(utterance: str) -> Optional[tuple]:
+    """(old name or None, new name, about the user) for an answer that corrects a name; None otherwise.
+    Needs a correction cue ("actually", "no", "I meant", ...) so "her name is Alice" in a normal answer is not one."""
+    if not is_correction(utterance):
+        return None
+    own = _capitalized(OWN_NAME_PATTERN.search(utterance))
+    if own:
+        return None, own, True
+    new = None
+    for match in NEW_NAME_PATTERN.finditer(utterance):
+        new = _capitalized(match) or new
+    if not new:
+        return None
+    old = _capitalized(OLD_NAME_PATTERN.search(utterance))
+    return (old if old != new else None), new, False
+
+
+def replace_name(person: str, old: Optional[str], new: str) -> str:
+    """'her friend Anna' -> 'her friend Alice'. Without an old name, the last capitalized word is replaced; a
+    description without a name ('the person on the left') becomes the new name."""
+    if old:
+        return re.sub(rf"\b{re.escape(old)}\b", new, person)
+    names = list(re.finditer(r"\b[A-Z][\w'-]*", person))
+    if not names:
+        return new
+    last = names[-1]
+    return person[:last.start()] + new + person[last.end():]

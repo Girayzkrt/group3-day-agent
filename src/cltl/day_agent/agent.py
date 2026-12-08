@@ -24,7 +24,7 @@ from datetime import datetime
 from typing import Callable, Optional
 
 from cltl.day_agent.confirmation import (ECHO_ROLES, confirmation_style, echo_text, is_correction,
-                                         match_echoed)
+                                         match_echoed, parse_name_correction, replace_name)
 from cltl.day_agent.gaps import (DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps,
                                  role_question)
 from cltl.day_agent.timeline import MERGE_THRESHOLD, Event, Timeline, get_words, merge_into, parse_clock
@@ -65,6 +65,10 @@ ASK_ANYTHING_ELSE = True
 ASK_HOME = True
 DEFAULT_OUTPUT_FOLDER = "output"
 
+# One extraction call: a cap on the output and on the wait. A runaway JSON generation once held the LLM server for
+# over 15 minutes; on the robot the agent must answer, so it goes on without the events of that answer instead
+EXTRACT_MAX_TOKENS = 1500
+EXTRACT_TIMEOUT_S = 60
 # The event types of the example days (the LLM must pick one of these)
 EVENT_TYPES = sorted(TYPE_GROUPS)
 FALLBACK_TYPE = "special"
@@ -87,6 +91,7 @@ CONTINUE_QUESTION_ASK_END = "When did {label} end, and what did you do after tha
 PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
 # A photo event (B3) without a time: ask about the photo itself, its time and the people in it
 PHOTO_QUESTION = "Tell me about your photo of {label}: when was that, and who was with you?"
+NAME_ACK = "Thank you, {name} it is."
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
 
@@ -234,7 +239,8 @@ class LLMExtractor:
                     {"role": "user", "content": f"Agent: {context.question}\nUser: {context.answer}\n\nJSON:"}]
         try:
             response = self.client.chat.completions.create(
-                model=self.model, temperature=0, messages=messages,
+                model=self.model, temperature=0, messages=messages, max_tokens=EXTRACT_MAX_TOKENS,
+                timeout=EXTRACT_TIMEOUT_S,
                 response_format={"type": "json_schema", "json_schema": {"name": "events", "schema": self.schema}})
             return parse_json(response.choices[0].message.content).get("events", [])
         except Exception as error:  # the conversation goes on without the events of this answer
@@ -278,8 +284,10 @@ def gap_key(gap):
 
 class DayAgent:
     def __init__(self, extractor: Callable[[ExtractionContext], list], output_folder: Optional[str] = DEFAULT_OUTPUT_FOLDER,
-                 ask_home: bool = ASK_HOME):
+                 ask_home: bool = ASK_HOME, max_answers: int = MAX_ANSWERS, max_events: int = MAX_EVENTS):
         self.extractor = extractor
+        self.max_answers = max_answers  # the robot uses a lower cap (robot_agent.LIVE_MAX_ANSWERS)
+        self.max_events = max_events
         self.output_folder = output_folder
         self.ask_home = ask_home
         self.timeline = Timeline()
@@ -366,13 +374,22 @@ class DayAgent:
         return self.ask(DAY_QUESTION.format(name_part=""))
 
     def _on_events(self, utterance):
-        correcting = bool(self.echoed) and is_correction(utterance)
+        name_fix = parse_name_correction(utterance)
+        previous_ids = list(self.recent_ids)
+        correcting = bool(self.echoed) and is_correction(utterance) and not name_fix
+        # before extracting: the extractor may add the new name to the same event, which must not look like the
+        # name to replace
+        ack = self.correct_name(*name_fix, previous_ids) if name_fix else ""
         added, touched = self.extract(utterance, correcting)
+        if name_fix:
+            self.drop_repeated_name(name_fix[1])
+            if ack:
+                return self.ask(f"{ack} {self.next_question(added)}" if not self.done else ack)
         added += self.carried_added
         self.carried_added = 0
         style = confirmation_style(self.last_confidence)
         echo = echo_text([(self.timeline.events[i], roles) for i, roles in touched], style)
-        if echo and style == "explicit" and self.answers < MAX_ANSWERS:
+        if echo and style == "explicit" and self.answers < self.max_answers:
             # its own question; the next question waits, and the new events still count for the walk forward
             self.echoed, self.carried_added = touched, added
             return self.ask(echo)
@@ -383,6 +400,40 @@ class DayAgent:
         return question
 
     # ---- helpers
+
+    def drop_repeated_name(self, name: str) -> None:
+        """After a name correction: 'Alice' next to 'her friend Alice' in one event is the same person once."""
+        for event in self.timeline.events.values():
+            people = [p for n, p in enumerate(event.with_whom) if p not in event.with_whom[:n]]
+            if any(p != name and name in p.split() for p in people):
+                people = [p for p in people if p != name]
+            event.with_whom = people
+
+    def correct_name(self, old, new, about_user, previous_ids) -> str:
+        """Apply "Actually, her name is Alice": replace the person named last (or `old`) in the events of the
+        previous answer, else in the newest event with people. Returns the acknowledgement, '' if nothing changed."""
+        if about_user:
+            self.name = new
+            for event in self.timeline.events.values():
+                event.who = [new]
+            return NAME_ACK.format(name=new)
+        ids = [i for i in previous_ids if i in self.timeline.events]
+        ids += [i for i in reversed(list(self.timeline.events)) if i not in ids]
+        changed = False
+        for event_id in ids:
+            event = self.timeline.events[event_id]
+            if not event.with_whom:
+                continue
+            if old:
+                fixed = [replace_name(person, old, new) for person in event.with_whom]
+                changed |= fixed != event.with_whom
+            else:
+                fixed = event.with_whom[:-1] + [replace_name(event.with_whom[-1], None, new)]
+                changed = True
+            event.with_whom = fixed
+            if changed and not old:
+                break
+        return NAME_ACK.format(name=new) if changed else ""
 
     def ask(self, question: str) -> str:
         self.question = question
@@ -468,11 +519,11 @@ class DayAgent:
 
     def next_question(self, added: int) -> str:
         """Order: fix the timeline we have (no time, empty stretches) -> walk the day forward -> details -> one
-        'anything else?' -> stop. Stop early at MAX_EVENTS events or MAX_ANSWERS answers."""
+        'anything else?' -> stop. Stop early at max_events events or max_answers answers (default MAX_EVENTS, MAX_ANSWERS)."""
         if self.last_was_continue:
             self.empty_continues = 0 if added else self.empty_continues + 1
         self.last_was_continue = False
-        if len(self.timeline) >= MAX_EVENTS or self.answers >= MAX_ANSWERS:
+        if len(self.timeline) >= self.max_events or self.answers >= self.max_answers:
             return self.finish()
         gaps = self.open_gaps()
         if gaps and gaps[0].kind in CONTINUE_AFTER_KINDS:

@@ -120,8 +120,8 @@ def test_stop_word_and_limits(tmp_path, monkeypatch):
     agent.respond("stop")
     assert agent.done and agent.path is None
 
-    monkeypatch.setattr(agent_module, "MAX_ANSWERS", 3)
-    agent = DayAgent(ScriptedExtractor({"a": [slots("gym", "sport")]}), output_folder=None, ask_home=False)
+    agent = DayAgent(ScriptedExtractor({"a": [slots("gym", "sport")]}), output_folder=None, ask_home=False,
+                     max_answers=3)
     agent.start()
     agent.respond("Emma")
     agent.respond("a")

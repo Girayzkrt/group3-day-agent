@@ -75,3 +75,35 @@ def test_explicit_confirmation_then_yes_goes_on():
     agent = agent_with({"Breakfast at 8.": [slots("breakfast", start_time="08:00", how_long=20)]})
     assert agent.respond("Breakfast at 8.", confidence="low") == "Did I get that right: breakfast at 8 o'clock?"
     assert agent.respond("Yes.", confidence="high") == "And what did you do after breakfast, around 08:20?"
+
+
+# ---------------------------------------------------------------- name corrections
+
+from cltl.day_agent.confirmation import parse_name_correction, replace_name
+
+
+def test_parse_name_correction():
+    assert parse_name_correction("Actually, her name is Alice.") == (None, "Alice", False)
+    assert parse_name_correction("No, not Anna, I meant Alice.") == ("Anna", "Alice", False)
+    assert parse_name_correction("Sorry, my name is Emma.") == (None, "Emma", True)
+    assert parse_name_correction("Her name is Alice.") is None  # no correction cue: a normal answer
+    assert parse_name_correction("No, it was at nine.") is None
+
+
+def test_replace_name():
+    assert replace_name("her friend Anna", None, "Alice") == "her friend Alice"
+    assert replace_name("the person on the left", None, "Alice") == "Alice"
+    assert replace_name("Anna and Tom", "Anna", "Alice") == "Alice and Tom"
+
+
+def test_name_correction_replaces_the_person_of_the_last_answer():
+    agent = agent_with({
+        "Lunch at 12 with my friend Anna.": [slots("lunch", start_time="12:00", how_long=30, with_whom=["my friend Anna"],
+                                                   **{k: v for k, v in DETAILS.items() if k != "with_whom"})],
+        "Actually, her name is Alice.": [slots("lunch", with_whom=["Alice"])],
+    })
+    agent.respond("Lunch at 12 with my friend Anna.")
+    reply = agent.respond("Actually, her name is Alice.")
+    assert reply.startswith("Thank you, Alice it is.")
+    assert agent.day["event1"]["with_whom"] == ["my friend Alice"]
+    assert len(agent.day) == 1

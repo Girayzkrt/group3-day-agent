@@ -19,6 +19,9 @@ from cltl.day_agent.timeline import Event
 # The course's llama.cpp server (README of cltl/ma-communicative-robots); override with this environment variable
 LLM_URL_ENV = "DAY_AGENT_LLM_URL"
 DEFAULT_LLM_URL = "http://localhost:8080/v1"
+# A spoken answer takes much longer than a typed one: about 15 answers (name and home included) keep a live
+# conversation near 10 minutes. The simulated runs use agent.MAX_ANSWERS (25)
+LIVE_MAX_ANSWERS = 15
 # B's levels -> the confidence the agent understands; "unknown" means B could not score the transcript
 CONFIDENCE_LEVELS = {"low", "medium", "high", "very_high"}
 
@@ -53,15 +56,17 @@ def event_from_seed(seed) -> Event:
 
 
 class RobotDayAgent:
-    def __init__(self, make_extractor=llm_extractor, output_folder=None):
+    def __init__(self, make_extractor=llm_extractor, output_folder=None, max_answers=LIVE_MAX_ANSWERS):
         self.make_extractor = make_extractor
+        self.max_answers = max_answers
         self.output_folder = output_folder
         self.agents = {}
         self.photo_ids = {}  # session -> {photo_id: timeline event id}
 
     def session(self, session_id) -> DayAgent:
         if session_id not in self.agents:
-            self.agents[session_id] = DayAgent(self.make_extractor(), output_folder=self.output_folder)
+            self.agents[session_id] = DayAgent(self.make_extractor(), output_folder=self.output_folder,
+                                                max_answers=self.max_answers)
             self.photo_ids[session_id] = {}
         return self.agents[session_id]
 
