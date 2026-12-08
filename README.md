@@ -15,7 +15,7 @@ The whole run protocol (roles, the six questions, the notes sheet) is in
 
 ### Still open before the session
 - [ ] **Damla's laptop is the operator laptop.** Set it up tonight with section 0 below, and do one rehearsal.
-      Only one bridge may run for `group3`: stop it everywhere else (Giray's laptop included).
+      Only one bridge may run for `group3`: stop it everywhere else (Giray's laptop included). Also only one *platform* (the cltl-platform-group3 containers) may run with tenant `group3` on the SURF bus: a second one resets the live chat to a new conversation. Anyone testing elsewhere uses their own tenant name (for example `group3giray`) in `custom.config` and `CLTL_TENANT`.
 - [ ] **EMISSOR address for the export:** confirm the course recorder URL (`CLTL_EMISSOR_URL`) with the lecturers.
 - [ ] **Voice:** section 0.6 sets up the microphone on Damla's laptop. If the lecturers connect the robot's own
       microphone and speaker instead, follow their setup for that part.
@@ -115,32 +115,26 @@ reload the chat page and speak: your words appear as text, and our replies are r
    docker compose --env-file config/tenant.env -f modules/backend/docker-compose.yml -f modules/context/docker-compose.yml -f modules/chat-ui/docker-compose.yml -f modules/monitoring/docker-compose.yml up -d --wait
    ```
    Chat UI: http://localhost:8003/chatui/static/chat.html. For voice, also start the microphone server (0.6).
-4. **Bridge + agent** from this repo (`main`), in its own terminal; keep it open. Fill in the values from the
-   course `custom_server.config` (`server:` and the first `storage_url:`).
+4. **Bridge + agent** from this repo (`main`), in its own terminal; keep it open. Copy the course
+   `custom_server.config` into `config/` once (it is git-ignored), then:
 
-   Mac (Terminal, zsh), Damla's MacBook Pro:
+   Mac (Terminal), Damla's MacBook Pro:
    ```zsh
-   export CLTL_TENANT=group3
-   read "CLTL_AMQP_URL?server: line of custom_server.config: "; export CLTL_AMQP_URL
-   read "CLTL_STORAGE_URL?storage_url: line of custom_server.config: "; export CLTL_STORAGE_URL
-   export CLTL_CHATUI_URL=http://localhost:8003/chatui
-   read -s "DASHSCOPE_API_KEY?Qwen key from Steven: "; export DASHSCOPE_API_KEY
-   read "QWEN_BASE_URL?Qwen base URL from Steven: "; export QWEN_BASE_URL
-   export PYTHONPATH="$PWD/src"
-   .venv/bin/python -m part_b robot --agent cltl.day_agent.robot_agent:RobotDayAgent --mode live
+   scripts/start_bridge.sh
    ```
    Windows (PowerShell), if another laptop has to take over:
    ```powershell
-   $env:CLTL_TENANT = 'group3'
-   $env:CLTL_AMQP_URL = Read-Host 'server: line of custom_server.config'
-   $env:CLTL_STORAGE_URL = Read-Host 'storage_url: line of custom_server.config'
-   $env:CLTL_CHATUI_URL = 'http://localhost:8003/chatui'
-   $env:DASHSCOPE_API_KEY = Read-Host 'Qwen key from Steven'
-   $env:QWEN_BASE_URL = Read-Host 'Qwen base URL from Steven'
-   $env:PYTHONPATH = (Resolve-Path 'src').Path
-   .\.venv\Scripts\python.exe -m part_b robot --agent cltl.day_agent.robot_agent:RobotDayAgent --mode live
+   powershell -ExecutionPolicy Bypass -File scripts\start_bridge.ps1
    ```
-   Run it from the repo folder. It is ready when it prints `Listening for photos and speech on tenant group3`.
+   The script reads the server and storage addresses from `config/custom_server.config` (or `--config <file>` /
+   `-Config <file>`) and asks for the Qwen key and base URL from Steven (Enter skips the photo descriptions).
+   It is ready when it prints `Listening for photos and speech on tenant group3`.
+   All results go to `runs/<scenario id>/` in this repo (git-ignored): `session.json` is updated after every turn
+   and holds the day so far under `"day"`.
+
+   **Experiments outside the live session:** use your own tenant, so two laptops never share `group3`.
+   Set `tenant: group3<yourname>` in the tenant checkout's `config/custom.config`, restart its containers, and
+   start the bridge with `scripts/start_bridge.sh --tenant group3<yourname>` (Windows: `-Tenant group3<yourname>`).
 
 ### 2. Rehearsal (not scored)
 One short run end to end, including the export, logged in `eval/live/runs.csv` as `rehearsal`.
@@ -159,12 +153,12 @@ Check that only our agent answers (no ELIZA reply) and that the reply comes with
 5. **Stop:** the agent stops after 15 answers (about 10 minutes); otherwise say "that's all" after 20 minutes.
 6. **Export** right away (step 4 below), then the six questions on the notes sheet.
 
-If the bridge crashes: start it again with the same command. It restores the conversation and continues.
+If the bridge crashes: start it again with the same script. It restores the conversation and continues.
 If the restart does not help, export what is there and start a new scenario (see the protocol).
 
 ### 4. Export and score
 ```
-PYTHONPATH=src .venv/bin/python -m part_b export <scenario id> --url "$CLTL_EMISSOR_URL"   # in the bridge's terminal
+PYTHONPATH=src .venv/bin/python -m part_b export <scenario id> --url "$CLTL_EMISSOR_URL"   # from the repo folder
 ```
 This writes `runs/<scenario id>/` with `day.json`, `turns.json`, `photos.json` and the EMISSOR scenario.
 Copy it to `output/live/<scenario id>/`. Score `day.json` against `eval/live/<name>/gold.json` with the course
