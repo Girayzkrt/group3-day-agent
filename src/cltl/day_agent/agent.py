@@ -281,7 +281,11 @@ def stems(label: str) -> set:
 
 
 def refers_to_photo(utterance: str, event: Event, photo: Event) -> bool:
-    """Is this answer (and the event extracted from it) about the photo? See PHOTO_REFERENCE_PHRASES."""
+    """Is this answer (and the event extracted from it) about the photo? See PHOTO_REFERENCE_PHRASES.
+    A photo without visual details (no VLM description, e.g. no Qwen key) has nothing to compare: the answer to its
+    question is taken to be about it."""
+    if not photo.what and not photo.where:
+        return True
     text = " " + " ".join(re.findall(r"[a-z']+", utterance.lower())) + " "
     if get_words(utterance) & PHOTO_WORDS or any(f" {phrase} " in text for phrase in PHOTO_REFERENCE_PHRASES):
         return True
@@ -351,6 +355,7 @@ class DayAgent:
         self.detail_targets = []  # events the last question asked a detail about
         self.last_utterance = self.previous_utterance = ""  # A name correction looks back one answer
         self.photo_target = None  # the photo event the last question was about
+        self.reasked_photos = set()  # photos whose question came back once because the answer was about else
         self.asked_end = set()  # events we asked "when did X end?" about
         self.continue_time = None  # the time offered in the last "what did you do after ...?" question
         # A4: events whose time/place the last question echoed, as (event_id, roles)
@@ -626,7 +631,10 @@ class DayAgent:
         return self.ask(question_for(group, self.timeline))
 
     def unask_photo(self, event_id: str) -> None:
-        """The answer to the photo question was about something else: its no_when gap may be asked again."""
+        """The answer to the photo question was about something else: its no_when gap may be asked again, once."""
+        if event_id in self.reasked_photos:
+            return
+        self.reasked_photos.add(event_id)
         for key in [k for k in self.asked if k[0] == "no_when" and k[-1] == (event_id,)]:
             del self.asked[key]
 

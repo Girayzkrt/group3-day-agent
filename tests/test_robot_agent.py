@@ -136,3 +136,26 @@ def test_two_untimed_photos_each_get_their_own_question():
     second = agent.on_turn("s", Turn("That was at 10 with Anna.")).text
     assert {first, second} == {PHOTO_QUESTION.format(label="building a sandcastle"),
                                PHOTO_QUESTION.format(label="a picnic")}
+
+
+def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_only_once():
+    agent = robot({"I woke up at 7.": [slots("waking up", "personal_care", start_time="07:00", how_long=10)],
+                   "We built a sandcastle at 10.": [slots("building a sandcastle", "activity", start_time="10:00")]})
+    agent.on_photo("s", Seed("p1", "an activity in your photo", [], []))  # B's placeholder without Qwen
+    agent.on_turn("s", Turn("Emma"))
+    agent.on_turn("s", Turn("Amsterdam."))
+    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION.format(label="an activity in your photo")
+    agent.on_turn("s", Turn("We built a sandcastle at 10."))
+    snapshot = agent.finalize("s")
+    assert snapshot.day[snapshot.photo_events["p1"]]["event_label"] == "building a sandcastle"
+
+    other = robot({"I woke up at 7.": [slots("waking up", "personal_care", start_time="07:00", how_long=10)],
+                   "Lunch at 12.": [slots("lunch", start_time="12:00", how_long=30)],
+                   "Dinner at 7 pm.": [slots("dinner", start_time="19:00", how_long=60)]})
+    other.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
+    other.on_turn("s", Turn("Emma"))
+    other.on_turn("s", Turn("Amsterdam."))
+    question = PHOTO_QUESTION.format(label="building a sandcastle")
+    assert other.on_turn("s", Turn("I woke up at 7.")).text == question
+    assert other.on_turn("s", Turn("Lunch at 12.")).text == question  # asked again once
+    assert other.on_turn("s", Turn("Dinner at 7 pm.")).text != question  # not a third time
