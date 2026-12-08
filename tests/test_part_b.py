@@ -1,11 +1,16 @@
+from io import BytesIO
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from kombu import Exchange
+
+from part_b import vision
 from part_b.contracts import Person, PhotoSeed
-from part_b.robot import Bridge, IMAGE, TEXT, utterance
+from part_b.robot import Bridge, IMAGE, TEXT, input_queue, utterance
 from part_b.speech import Speech, WhisperScorer, level
 from part_b.session import read_json, save_json
 
@@ -38,6 +43,67 @@ class PartBTests(unittest.TestCase):
 
     def send(self, topic, event):
         self.bridge.handle(topic, event, self.replies.append)
+
+    def test_queue_is_broker_named_and_bound_to_the_tenant(self):
+        exchange = Exchange("cltl.combot", type="topic")
+        for tenant in ("group3", "another-group"):
+            queue = input_queue(exchange, tenant)
+            self.assertEqual(queue.name, "")
+            self.assertTrue(queue.exclusive)
+            self.assertTrue(queue.auto_delete)
+            self.assertFalse(queue.durable)
+            self.assertEqual({(b.exchange, b.routing_key) for b in queue.bindings},
+                             {(exchange, f"cltl.topic.{topic}.{tenant}")
+                              for topic in ("text_in", "image", "text_out", "microphone")})
+
+    def test_photo_without_qwen_opens_once_and_accepts_answer(self):
+        self.bridge = Bridge(self.root, "group3", "part_b.example_agent:PhotoAgent",
+                             "rehearsal", self.media, WhisperScorer())
+        event = image_event("scenario", "photo")
+        with patch.dict(os.environ, {}, clear=True), patch.object(vision, "urlopen") as request:
+            with self.assertLogs("part_b.vision", "WARNING") as logs:
+                self.send(IMAGE, event)
+                self.send(IMAGE, event)
+            request.assert_not_called()
+        self.assertIn("Qwen is not configured", logs.output[0])
+        self.assertEqual([r["payload"]["signal"]["text"] for r in self.replies],
+                         ["What was happening in this photo?"])
+        self.send(TEXT, utterance("scenario", "group3", "Lunch at 12:30.", "answer", agent=False))
+        data = read_json(self.root / "scenario" / "session.json")
+        seed, turn = [row["input"] for row in data["inputs"]]
+        self.assertEqual(seed["photo_id"], "photo")
+        for field in ("what", "where", "people", "when"):
+            self.assertEqual(seed[field], [])
+        self.assertIsNone(seed["target_person_id"])
+        self.assertEqual(turn["photo_id"], "photo")
+        self.assertEqual(data["day"]["event1"]["when"], ["12:30"])
+        self.assertEqual(len(self.replies), 2)
+
+    def test_configured_qwen_returns_observations_and_propagates_service_errors(self):
+        endpoint = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+        settings = {"DASHSCOPE_API_KEY": "test-key", "QWEN_BASE_URL": endpoint}
+        observation = {"event_label": "sharing lunch", "what": ["sandwich"], "where": ["park"],
+                       "people": [], "target_person": None, "question": "What did you eat?"}
+        choice = {"finish_reason": "stop", "message": {"content": json.dumps(observation)}}
+        response = BytesIO(json.dumps({"choices": [choice]}).encode())
+        with patch.dict(os.environ, settings, clear=True), patch.object(vision, "urlopen") as request:
+            request.return_value = response
+            seed = vision.analyze("pic", b"fixture")
+            self.assertEqual(seed, PhotoSeed("pic", "sharing lunch", ["sandwich"], ["park"],
+                                             [], "What did you eat?", None))
+            self.assertEqual(request.call_args.args[0].full_url, endpoint + "/chat/completions")
+            request.side_effect = TimeoutError("service timeout")
+            with self.assertRaises(TimeoutError):
+                vision.analyze("pic", b"fixture")
+
+    def test_incomplete_or_invalid_qwen_settings_raise(self):
+        for settings in ({"DASHSCOPE_API_KEY": "test-key"},
+                         {"QWEN_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1"},
+                         {"PARTB_CONFIG_DIR": str(self.root)},
+                         {"DASHSCOPE_API_KEY": "test-key", "QWEN_BASE_URL": "http://localhost"}):
+            with self.subTest(settings=list(settings)), patch.dict(os.environ, settings, clear=True):
+                with self.assertRaises((ValueError, FileNotFoundError)):
+                    vision.analyze("pic", b"fixture")
 
     def test_three_personas_photos_correction_and_replay(self):
         for i, name in enumerate(("Alice", "Rita", "Sam")):
@@ -87,7 +153,6 @@ class PartBTests(unittest.TestCase):
 
     def test_checkpoint_survives_a_brief_windows_sharing_violation(self):
         target = self.root / "sample.json"
-        import os
         replace = os.replace
         tries = []
         def sometimes_locked(source, dest):

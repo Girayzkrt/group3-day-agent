@@ -22,13 +22,17 @@ The tests exercise two photos, a correction and three isolated simulated
 personas without calling Qwen. The [example agent](../part_b/example_agent.py)
 also runs on the real event bus.
 
-1. Start Docker Desktop and the course Leolani server and tenant. On the group's
-   Windows setup the existing `Start-Leolani.ps1` in the parent folder starts the
-   local deployment, hardware service and chat UI. Teammates can use the
+1. Start Docker Desktop. If you are migrating an existing installation, stop
+   the old tenant project using its current configuration. In the
+   cltl-apps tenant checkout, set `tenant: group3` under `[cltl.event.kombu]` in
+   `config/custom.config` and `CLTL_PROJECT=cltl-platform-group3` in
+   `config/tenant.env`. Use `group3` for the ChatUI, backend and bridge, locally
+   and on SURF. Earlier recordings retain their original tenant ID.
+2. Start the course Leolani server and tenant. On the group's Windows setup,
+   `Start-Leolani.ps1` in the parent folder starts the local deployment, hardware
+   service and chat UI. Teammates can use the
    [platform setup guide](https://github.com/leolani/cltl-apps/blob/main/doc/GETTING-STARTED.md).
-2. Give the ChatUI, backend and this program the same tenant ID. On the shared
-   server use the group's unique ID. The local course checkout originally uses
-   `tenant-a`. The user input, reply, upload and audio topics are respectively
+   The user input, reply, upload and audio topics are respectively
    `cltl.topic.text_in`, `cltl.topic.text_out`, `cltl.topic.image` and
    `cltl.topic.microphone`. EMISSOR should record all four. Keep
    `[cltl.emissor-data] flush_interval: 0` on a server you run yourself.
@@ -43,9 +47,9 @@ also runs on the real event bus.
    [The settings example](../.env.example) lists the available variables.
 
 ```powershell
-# On the existing Windows setup, the Qwen config is one directory above this checkout.
-$env:PARTB_CONFIG_DIR = (Resolve-Path '..').Path
-$env:CLTL_TENANT = 'tenant-a'   # replace with your unique group ID on campus
+# Optional on the group's Windows setup, for Qwen photo descriptions:
+# $env:PARTB_CONFIG_DIR = (Resolve-Path '..').Path
+$env:CLTL_TENANT = 'group3'
 $env:CLTL_AMQP_URL = Read-Host 'Broker URL from your Leolani configuration'
 $env:CLTL_STORAGE_URL = 'http://localhost:8001/storage/'
 $env:CLTL_CHATUI_URL = 'http://localhost:8003/chatui'
@@ -53,10 +57,13 @@ $env:CLTL_EMISSOR_URL = 'http://localhost:8002/emissor'
 .\.venv\Scripts\python.exe -m part_b robot --mode rehearsal --windows-voice
 ```
 
-On another machine, point `PARTB_CONFIG_DIR` at the directory containing the
-existing `API.txt` and workspace `*apiKey*.csv`, or supply both
-`DASHSCOPE_API_KEY` and `QWEN_BASE_URL` in the environment. The configured
-Alibaba Cloud workspace endpoint must end in `/compatible-mode/v1`. On campus
+With all three Qwen settings unset, the bridge logs a warning and supplies
+“What was happening in this photo?” as the suggested opening question. It keeps
+the photo ID and leaves visual details empty for the participant to describe.
+To enable visual analysis, point `PARTB_CONFIG_DIR` at the directory containing
+`API.txt` and the workspace `*apiKey*.csv`, or supply both `DASHSCOPE_API_KEY`
+and `QWEN_BASE_URL`. Incomplete settings and failed requests surface as errors.
+The Alibaba Cloud workspace endpoint must end in `/compatible-mode/v1`. On campus
 set the broker, storage and recorder URLs to the actual course services.
 Keep credentials outside the checkout.
 
@@ -65,8 +72,9 @@ The local Leolani host used in testing logs POST `/text`. The optional
 Omit it on a robot that already vocalizes `text_out`. For real microphone and
 speaker testing, start the platform's hardware host and check its device selection.
 
-5. Open the chat, complete the platform's opening prompts, and use **Image →
-   Upload → Submit**. The first submitted picture triggers an English question.
+5. Open the chat and answer the platform's “Do you want to talk to me?” prompt.
+   Complete any remaining setup prompts before using **Image → Upload → Submit**.
+   Wait for the robot's question about the first picture before answering.
    Submit a second picture while the first question is active. It should be
    queued silently. Speak an answer; the example also accepts typed input.
    Say “That's all” to finish. Use a fresh Leolani scenario for each persona.
@@ -74,8 +82,8 @@ speaker testing, start the platform's hardware host and check its device selecti
 
 ### How the photos and speech are handled
 
-The bridge checks the signal ID against the active ChatUI upload store and
-sends the submitted pixels to `qwen3-vl-plus`. Ordinary camera frames have
+The bridge checks the signal ID against the active ChatUI upload store. With
+Qwen configured, it sends the submitted pixels to `qwen3-vl-plus`. Ordinary camera frames have
 no matching upload. If the ChatUI uses a participant-bound cookie, set
 `PARTB_CHAT_ID` to the active chat ID returned by its `/chat/current` request.
 The photo seed records visible activity, objects, setting and visual referring
@@ -206,8 +214,9 @@ $photos = '<course checkout>\data\example_days\photos\generated'
 The fixture submits real pictures through the running ChatUI and sends the WAV
 through the local microphone event path. It checks the first opening question,
 the silent second upload, a locally scored speech turn, a correction and session
-closure. Use the printed scenario ID to export. This rehearsal calls Qwen
-twice. The unit tests use deterministic visual and speech fixtures.
+closure. Use the printed scenario ID to export. This name-correction rehearsal
+requires Qwen to identify people in both photos and calls it twice. The unit
+tests also cover a conversation with all three Qwen settings unset.
 
 ### Windows integration results · December 3, 2026
 

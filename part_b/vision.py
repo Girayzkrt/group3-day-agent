@@ -3,6 +3,7 @@ import base64
 import csv
 import io
 import json
+import logging
 import os
 import re
 from pathlib import Path
@@ -13,6 +14,7 @@ from PIL import Image, ImageOps
 
 from .contracts import Person, PhotoSeed
 
+LOG = logging.getLogger(__name__)
 MODEL = "qwen3-vl-plus"
 PROMPT = """Describe one selected photo of a day's activity. Return English JSON:
 {"event_label":"short visible activity","what":["visible item"],"where":["visible setting"],
@@ -37,14 +39,20 @@ def config_text(path):
     raise ValueError("Unreadable credentials file encoding")
 
 
-def credentials():
+def credentials() -> tuple[str, str] | None:
     key = os.getenv("DASHSCOPE_API_KEY")
     endpoint = os.getenv("QWEN_BASE_URL")
+    config_dir = os.getenv("PARTB_CONFIG_DIR")
+    if not any((key, endpoint, config_dir)):
+        return None
     if not (key and endpoint):
-        directory = Path(os.environ["PARTB_CONFIG_DIR"])
-        match = re.search(r"sk-[A-Za-z0-9_.-]+", config_text(directory / "API.txt"))
-        if not key and match:
-            key = match.group()
+        if not config_dir:
+            raise ValueError("Set both DASHSCOPE_API_KEY and QWEN_BASE_URL, or set PARTB_CONFIG_DIR")
+        directory = Path(config_dir)
+        if not key:
+            match = re.search(r"sk-[A-Za-z0-9_.-]+", config_text(directory / "API.txt"))
+            if match:
+                key = match.group()
         if not endpoint:
             urls = set()
             for file in directory.glob("*apiKey*.csv"):
@@ -76,7 +84,13 @@ def _strings(value):
 
 
 def analyze(photo_id: str, picture: bytes) -> PhotoSeed:
-    endpoint, key = credentials()
+    config = credentials()
+    if config is None:
+        LOG.warning("Qwen is not configured; asking the participant to describe photo %s", photo_id)
+        return PhotoSeed(photo_id=photo_id, event_label="an activity in your photo",
+                         what=[], where=[], people=[], question="What was happening in this photo?",
+                         target_person_id=None)
+    endpoint, key = config
     data_url = "data:image/jpeg;base64," + base64.b64encode(picture).decode("ascii")
     body = {"model": MODEL, "stream": False, "enable_thinking": False, "max_tokens": 700,
             "messages": [{"role": "user", "content": [

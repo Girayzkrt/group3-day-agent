@@ -182,6 +182,13 @@ class Bridge:
         return self.sessions[sid]
 
 
+def input_queue(exchange, tenant):
+    # SURF tenant accounts may configure only broker-named queues.
+    return Queue("", bindings=[
+        binding(exchange, routing_key=f"{topic}.{tenant}") for topic in (TEXT, IMAGE, OUTPUT, MIC)],
+        durable=False, auto_delete=True, exclusive=True)
+
+
 def run(args):
     broker = os.environ["CLTL_AMQP_URL"]
     tenant = safe_id(os.environ["CLTL_TENANT"])
@@ -191,9 +198,7 @@ def run(args):
     if args.windows_voice and os.name != "nt":
         raise ValueError("--windows-voice requires Windows")
     exchange = Exchange("cltl.combot", type="topic")
-    queue = Queue("part-b." + tenant, bindings=[
-        binding(exchange, routing_key=f"{topic}.{tenant}") for topic in (TEXT, IMAGE, OUTPUT, MIC)],
-        durable=False, auto_delete=True, exclusive=True)
+    queue = input_queue(exchange, tenant)
     tls = {"cert_reqs": ssl.CERT_REQUIRED} if broker.startswith("amqps:") else False
     with Connection(broker, ssl=tls, transport_options={"confirm_publish": True}) as conn:
         producer = Producer(conn)
