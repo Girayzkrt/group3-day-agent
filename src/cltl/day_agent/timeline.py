@@ -300,13 +300,16 @@ class Timeline:
 
     def score(self, existing: Event, candidate: Event) -> Optional[float]:
         """The merge score of two events, or None if they may not merge (different types, or times that clash)."""
-        if not types_compatible(existing, candidate):
+        same_label = get_words(existing.event_label) == get_words(candidate.event_label)
+        # A6: the LLM does not always give the same type to the same activity ("breakfast" as meal and as
+        # personal_care), so an identical label may merge across types; the time checks below still apply
+        if not types_compatible(existing, candidate) and not same_label:
             return None
         time_sim = time_similarity(existing, candidate)
         if existing.has_time and candidate.has_time and time_sim <= TIME_VETO:
             return None
         if (existing.time_exact and candidate.time_exact
-                and get_words(existing.event_label) != get_words(candidate.event_label)
+                and not same_label
                 and abs(existing.start_min - candidate.start_min) > SAME_START_TOLERANCE_MIN):
             return None
         return LABEL_WEIGHT * self.label_similarity(existing, candidate) + TIME_WEIGHT * time_sim

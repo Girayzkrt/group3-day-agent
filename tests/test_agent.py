@@ -208,3 +208,28 @@ def test_answer_to_after_question_without_a_time_gets_the_offered_time(monkeypat
     assert agent.respond("Woke up at 7.") == "And what did you do after waking up, around 07:10?"
     assert agent.respond("Then we had breakfast.") == "And what did you do after breakfast, around 07:30?"
     assert agent.day["event2"]["when"][0] == "07:10"
+
+
+def test_walk_asks_when_an_event_ended_if_its_duration_is_unknown():
+    extractor = ScriptedExtractor({"Lecture at 9.": [slots("lecture", "study", start_time="09:00", what=["x"],
+                                                           with_whom=["x"], with_what=["x"], where=["x"])]})
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    assert agent.respond("Lecture at 9.") == "When did lecture end, and what did you do after that?"
+
+
+def test_end_time_gives_the_duration_and_the_end_question_is_asked_once():
+    lecture = dict(what=["x"], with_whom=["x"], with_what=["x"], where=["x"])
+    extractor = ScriptedExtractor({
+        "Lecture at 9.": [slots("lecture", "study", start_time="09:00", **lecture)],
+        "Not sure.": [],
+        "It ended at 10:45.": [{**slots("lecture", "study"), "end_time": "10:45"}],
+    })
+    agent = DayAgent(extractor, output_folder=None, ask_home=False)
+    agent.start()
+    agent.respond("Emma")
+    assert agent.respond("Lecture at 9.") == "When did lecture end, and what did you do after that?"
+    assert agent.respond("Not sure.") == "And what did you do after lecture, around 09:30?"
+    agent.respond("It ended at 10:45.")
+    assert agent.day["event1"]["how_long"] == 105

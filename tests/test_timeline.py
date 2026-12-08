@@ -97,9 +97,17 @@ def test_photo_seed_with_uncertain_type_takes_the_conversation_type():
 
 def test_different_types_do_not_merge():
     timeline = Timeline()
-    timeline.add_or_merge(Event(event_type="work", event_label="meeting", when=["10:00"]))
-    _, merged = timeline.add_or_merge(Event(event_type="social", event_label="meeting", when=["10:00"]))
+    timeline.add_or_merge(Event(event_type="work", event_label="team meeting", when=["10:00"]))
+    _, merged = timeline.add_or_merge(Event(event_type="social", event_label="meeting friends", when=["10:00"]))
     assert not merged
+
+
+def test_same_label_merges_across_types():
+    # A6: the LLM typed the same breakfast once as meal and once as personal_care (Daan's run)
+    timeline = Timeline()
+    first, _ = timeline.add_or_merge(Event(event_type="meal", event_label="breakfast", when=["06:10"]))
+    second, merged = timeline.add_or_merge(Event(event_type="personal_care", event_label="breakfast", when=["06:15"]))
+    assert merged and first == second and timeline.events[first].event_type == "meal"
 
 
 def test_merge_never_overwrites_a_filled_role():

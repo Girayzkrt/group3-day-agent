@@ -27,7 +27,7 @@ from cltl.day_agent.confirmation import (ECHO_ROLES, confirmation_style, echo_te
                                          match_echoed)
 from cltl.day_agent.gaps import (DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps,
                                  role_question)
-from cltl.day_agent.timeline import Event, Timeline, get_words, merge_into
+from cltl.day_agent.timeline import Event, Timeline, get_words, merge_into, parse_clock
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Limits and the stopping rule (A5, first version)
@@ -53,6 +53,9 @@ ASK_DETAIL_WHILE_WALKING = False
 # Say the time we expect in "what did you do after X, around 07:50?". It helps a person place the next activity, but
 # the simulated user tends to take our time over its own; without it, the answer keeps its own time (or none)
 OFFER_CONTINUE_TIME = True
+# A6: offer a time only when X's duration is known. The simulated user copies an offered time, and the default
+# duration (30 min) made it place the rest of the day too early (Emma, Daan)
+ASK_END_WHEN_UNKNOWN = True
 # An answer to "what did you do after X?" without a clock time starts where X ended. Off for now: it fixed a stalled
 # walk on one day but did not raise the 5-day mean; needed when OFFER_CONTINUE_TIME is off
 ASSUME_CONTINUE_TIME = False
@@ -79,6 +82,8 @@ HOME_QUESTION = "Nice to meet you, {name}. Where do you live? The town and the c
 DAY_QUESTION = "Thank you{name_part}. Tell me about your day: when did you wake up, and what did you do after that?"
 CONTINUE_QUESTION = "And what did you do after {label}, around {time}?"
 CONTINUE_QUESTION_NO_TIME = "And what did you do after {label}?"
+# A6: when we do not know how long X took, ask when it ended instead of guessing "+30 minutes" out loud
+CONTINUE_QUESTION_ASK_END = "When did {label} end, and what did you do after that?"
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
 
@@ -156,7 +161,8 @@ def get_event_schema(event_types):
                   "what": string_list, "with_what": string_list, "with_whom": string_list, "where": string_list,
                   "start_time": {"anyOf": [{"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"}, {"type": "null"}]},
                   "part_of_day": {"anyOf": [{"type": "string", "enum": PARTS}, {"type": "null"}]},
-                  "how_long": {"anyOf": [{"type": "integer"}, {"type": "null"}]}}
+                  "how_long": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+                  "end_time": {"anyOf": [{"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"}, {"type": "null"}]}}
     event = {"type": "object", "properties": properties, "required": list(properties)}
     return {"type": "object", "required": ["events"], "properties": {"events": {"type": "array", "items": event}}}
 
@@ -202,6 +208,7 @@ class LLMExtractor:
             - start_time: the clock time it started as "HH:MM" in 24 hours, null if not said
             - part_of_day: night, morning, midday, afternoon or evening if said without a clock time, else null
             - how_long: the duration in minutes, null if not said
+            - end_time: the clock time it ended as "HH:MM" in 24 hours, null if not said
 
             The answer can be about an activity that was already noted (see the list below). Then use the SAME
             event_label and only fill what the answer adds, e.g. a time or a duration. If the user says yes to a
@@ -286,6 +293,7 @@ class DayAgent:
         self.recent_ids = []
         self.detailed_ids = set()  # events that already had their one detail question while walking
         self.detail_targets = []  # events the last question asked a detail about
+        self.asked_end = set()  # events we asked "when did X end?" about
         self.continue_time = None  # the time offered in the last "what did you do after ...?" question
         # A4: events whose time/place the last question echoed, as (event_id, roles)
         self.echoed = []
@@ -422,6 +430,7 @@ class DayAgent:
             event_id, merged = self.timeline.add_or_merge(event)
             added += not merged
             self.recent_ids.append(event_id)
+            self.apply_end_time(event_id, slots.get("end_time"))
         touched = []
         for event_id, event in self.timeline.events.items():
             old_when, old_where = before.get(event_id, ([], []))
@@ -464,6 +473,14 @@ class DayAgent:
         if group and group[0].kind == "missing_role":
             self.detail_targets = [gap.event_ids[0] for gap in group]
         return self.ask(question_for(group, self.timeline))
+
+    def apply_end_time(self, event_id: str, end_time) -> None:
+        """A6: "the lecture ended at 10:45" -> how_long of the lecture, if its start is known and how_long is not."""
+        event = self.timeline.events[event_id]
+        end = parse_clock(end_time) if isinstance(end_time, str) else None
+        if end is not None and event.how_long is None and event.time_exact and end > event.start_min:
+            event.how_long = end - event.start_min
+            event.refresh_time()
 
     def match_detail_target(self, event: Event, targets: list):
         """The event a detail question asked about, if this extracted event (without a clock time) is about it:
@@ -517,6 +534,9 @@ class DayAgent:
         self.continue_time = format_minutes(end)
         if not OFFER_CONTINUE_TIME:
             return CONTINUE_QUESTION_NO_TIME.format(label=label)
+        if ASK_END_WHEN_UNKNOWN and event.how_long is None and id(event) not in self.asked_end:
+            self.asked_end.add(id(event))  # once per event: if the end stays unknown, fall back to the guess
+            return CONTINUE_QUESTION_ASK_END.format(label=label)
         return CONTINUE_QUESTION.format(label=label, time=self.continue_time)
 
     def summary(self) -> str:
