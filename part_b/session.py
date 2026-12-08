@@ -56,9 +56,17 @@ def unpack_seed(data):
     return PhotoSeed(**{**data, "people": [Person(**p) for p in data["people"]]})
 
 
+def recorded_tenant(data):
+    if "tenant" in data:
+        return data["tenant"]
+    # Older checkpoints only stored the tenant on prepared outgoing events.
+    return next((row["outgoing"]["metadata"]["tenant"] for row in data["inputs"]
+                 if "outgoing" in row), None)
+
+
 class Session:
     """One writer for one scenario. Journal entries can rebuild a fresh agent instance."""
-    def __init__(self, root, sid, factory, mode, agent_spec):
+    def __init__(self, root, sid, factory, mode, agent_spec, tenant=None):
         self.sid = safe_id(sid)
         self.directory = Path(root) / sid
         self.checkpoint = self.directory / "session.json"
@@ -72,11 +80,15 @@ class Session:
             self.data = read_json(self.checkpoint)
             if (self.data["mode"], self.data["agent"]) != (mode, agent_spec):
                 raise ValueError("Scenario already belongs to a different run mode or agent")
+            if tenant and recorded_tenant(self.data) not in (None, tenant):
+                raise ValueError("Scenario already belongs to a different tenant")
             if self.stateful:
                 self.agent.restore_state(sid, self.data["agent_state"])
             else:
                 for row in self.data["inputs"]:
                     self._apply(row["kind"], row["input"])
+        if tenant:
+            self.data["tenant"] = tenant
         self.seen = {row["signal_id"]: row for row in self.data["inputs"]}
         self.turn_count = sum(row["kind"] == "turn" for row in self.data["inputs"])
 
@@ -118,7 +130,3 @@ class Session:
         turn = Turn(self.turn_count + 1, focus["photo_id"], focus["person_id"],
                     **asdict(speech), question=focus["text"])
         return self.record(signal_id, "turn", asdict(turn), audio_segments=audio_segments)
-
-    def sent(self, row):
-        row["published"] = True
-        save_json(self.checkpoint, self.data)

@@ -131,7 +131,9 @@ The main team's interviewer supplies the broader dialogue policy.
 
 One session creates one agent instance. B serializes turns and deduplicates
 signal IDs. It writes the input, timeline and outgoing reply before publishing.
-An interrupted publish reuses the saved reply and signal ID. Deterministic
+After a restart, the bridge resends pending replies for the same tenant, mode and
+agent using the original signal IDs. An older checkpoint with no recorded tenant
+resumes when another input arrives for that scenario. Deterministic
 agents can rebuild state by replaying the recorded inputs. For an LLM agent,
 implement both `dump_state(session_id) -> JSON-compatible value` and
 `restore_state(session_id, value)` to resume from that saved state.

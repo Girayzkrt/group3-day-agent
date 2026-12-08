@@ -143,6 +143,44 @@ class PartBTests(unittest.TestCase):
         self.assertEqual(self.analyze.call_count, 1)
         self.assertEqual(self.replies[0]["metadata"]["scenario_id"], "one-session")
 
+    def test_restart_sends_pending_opening_without_redelivery(self):
+        event = image_event("one-session", "photo")
+        with self.assertRaises(OSError):
+            self.bridge.handle(IMAGE, event, Mock(side_effect=OSError("publish failed")))
+        checkpoint = self.root / "one-session" / "session.json"
+        original = read_json(checkpoint)["inputs"][0]["outgoing"]
+        other_bridge = self.new_bridge()
+        other_bridge.tenant = "another-group"
+        other_bridge.recover_pending(self.replies.append)
+        self.assertEqual(self.replies, [])
+        self.bridge = self.new_bridge()
+        self.bridge.recover_pending(self.replies.append)
+        self.bridge.recover_pending(self.replies.append)
+        self.send(TEXT, utterance("one-session", "group3", "Lunch at 12:30.", "answer", agent=False))
+        self.assertEqual(self.replies[0], original)
+        self.assertEqual(len(self.replies), 2)
+        self.assertTrue(all(r["published"] for r in read_json(checkpoint)["inputs"]))
+        self.assertEqual(self.analyze.call_count, 1)
+
+    def test_pending_photo_before_outgoing_is_prepared(self):
+        checkpoint = self.root / "one-session" / "session.json"
+        with self.assertRaises(OSError):
+            self.bridge.handle(IMAGE, image_event("one-session", "photo"), Mock(side_effect=OSError()))
+        data = read_json(checkpoint)
+        original_id = data["inputs"][0].pop("outgoing")["payload"]["signal"]["id"]
+        for legacy in (False, True):
+            if legacy:
+                del data["tenant"]
+            save_json(checkpoint, data)
+            self.replies.clear()
+            self.bridge = self.new_bridge()
+            self.bridge.recover_pending(self.replies.append)
+            self.assertEqual(len(self.replies), 0 if legacy else 1)
+            self.send(TEXT, utterance("one-session", "group3", "Lunch.", "answer", agent=False))
+            self.assertEqual(self.replies[0]["payload"]["signal"]["id"], original_id)
+            self.assertEqual(len(self.replies), 2)
+            self.assertTrue(all(r["published"] for r in read_json(checkpoint)["inputs"]))
+
     def test_camera_other_tenant_and_setup_turns_are_ignored(self):
         self.send(IMAGE, image_event("scenario", "camera"))
         self.send(IMAGE, image_event("scenario", "photo", "another-group"))

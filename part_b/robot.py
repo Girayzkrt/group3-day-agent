@@ -26,7 +26,7 @@ from emissor.representation.scenario import TextSignal
 from emissor.representation.util import marshal, register_type_var
 
 from . import vision
-from .session import Session, load_agent, safe_id, save_json
+from .session import Session, load_agent, read_json, recorded_tenant, safe_id, save_json
 from .speech import WhisperScorer
 from .voice import speak_windows
 
@@ -134,40 +134,57 @@ class Bridge:
         if topic == TEXT:
             self._capture(sid, signal, "text")
         session = self.sessions.get(sid)
-        row = session.seen.get(signal_id) if session else None
         if session is None and (self.root / sid / "session.json").exists():
             session = self._session(sid)
-            row = session.seen.get(signal_id)
-        if session and session.data["reply"]["finished"] and not row:
-            return
-        if row is None:
-            if topic == IMAGE and payload["type"] == "ImageSignalEvent":
-                picture = self.media.photo(sid, signal_id)
-                if picture is None:
-                    return
-                self._capture(sid, signal, "image")
-                seed = self.analyze(signal_id, picture)
-                session = self._session(sid)
-                row = session.record(signal_id, "photo", asdict(seed))
-            elif topic == TEXT and payload["type"] in ("TextSignalEvent", "AsrTextSignalEvent"):
-                if session is None:
-                    return  # The platform owns setup/consent before the first photo.
-                session = self._session(sid)
-                speech = self.scorer.from_event(payload, self.media.audio)
-                segments = payload.get("audio_segment", [])
-                if isinstance(segments, dict):
-                    segments = [segments]
-                row = session.turn(signal_id, speech, segments)
-            else:
+        if session:
+            self._publish_pending(session.checkpoint, session.data, publish)
+            if signal_id in session.seen or session.data["reply"]["finished"]:
                 return
-        if row and not row["published"]:
+        if topic == IMAGE and payload["type"] == "ImageSignalEvent":
+            picture = self.media.photo(sid, signal_id)
+            if picture is None:
+                return
+            self._capture(sid, signal, "image")
+            seed = self.analyze(signal_id, picture)
+            session = self._session(sid)
+            session.record(signal_id, "photo", asdict(seed))
+        elif topic == TEXT and payload["type"] in ("TextSignalEvent", "AsrTextSignalEvent"):
+            if session is None:
+                return  # The platform owns setup/consent before the first photo.
+            speech = self.scorer.from_event(payload, self.media.audio)
+            segments = payload.get("audio_segment", [])
+            if isinstance(segments, dict):
+                segments = [segments]
+            session.turn(signal_id, speech, segments)
+        else:
+            return
+        self._publish_pending(session.checkpoint, session.data, publish)
+
+    def recover_pending(self, publish):
+        for checkpoint in self.root.glob("*/session.json"):
+            try:
+                data = read_json(checkpoint)
+            except (OSError, ValueError) as error:
+                LOG.warning("Could not read checkpoint %s (%s)", checkpoint, type(error).__name__)
+                continue
+            if ((data["mode"], data["agent"]) == (self.mode, self.spec)
+                    and any(not row["published"] for row in data["inputs"])
+                    and recorded_tenant(data) == self.tenant):
+                self._publish_pending(checkpoint, data, publish)
+
+    def _publish_pending(self, checkpoint, data, publish):
+        for row in data["inputs"]:
+            if row["published"]:
+                continue
             if reply := row["reply"]["text"]:
                 if "outgoing" not in row:
+                    sid, signal_id = data["scenario_id"], row["signal_id"]
                     reply_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"part-b:{self.tenant}:{sid}:{signal_id}"))
                     row["outgoing"] = utterance(sid, self.tenant, reply, reply_id)
-                    save_json(session.checkpoint, session.data)
+                    save_json(checkpoint, data)
                 publish(row["outgoing"])
-            session.sent(row)
+            row["published"] = True
+            save_json(checkpoint, data)
 
     def _capture(self, sid, signal, modality):
         # Retain exact wire signals so an incomplete recorder index can be
@@ -178,7 +195,7 @@ class Bridge:
 
     def _session(self, sid):
         if sid not in self.sessions:
-            self.sessions[sid] = Session(self.root, sid, self.factory, self.mode, self.spec)
+            self.sessions[sid] = Session(self.root, sid, self.factory, self.mode, self.spec, self.tenant)
         return self.sessions[sid]
 
 
@@ -229,6 +246,7 @@ def run(args):
                 msg.ack()
 
         with Consumer(conn, queues=[queue], callbacks=[receive], accept=["application/json"], prefetch_count=1):
+            bridge.recover_pending(publish)
             LOG.info("Listening for photos and speech on tenant %s", tenant)
             while True:
                 try:
