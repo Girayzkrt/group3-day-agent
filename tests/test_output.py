@@ -2,6 +2,7 @@
 Offline: no LLM. The course scorer is the copy in eval/course_eval."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -205,3 +206,43 @@ def test_dutch_name_particles_stay_in_the_name():
     assert chain["name"] == "Mrs. de Boer" and len(chain["mentions"]) == 2
     assert chain["description"] == "a patient with a new hip"
 
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Live-test personas (eval/make_gold.py)
+# ---------------------------------------------------------------------------------------------------------------------
+
+import make_gold  # noqa: E402
+
+PERSONA_DIRS = make_gold.persona_dirs()
+
+
+def test_when_values_as_in_the_example_days(example_day):
+    for key, day_event in example_day.items():
+        if key.startswith("event"):
+            assert make_gold.when_values(day_event["when"][0]) == day_event["when"]
+
+
+@pytest.mark.parametrize("folder", PERSONA_DIRS, ids=os.path.basename)
+def test_persona_gold_is_valid(folder):
+    persona = make_gold.load_persona(folder)
+    day = make_gold.gold_of(folder)
+    assert validate_day(day) == []
+    events = [value for key, value in day.items() if key.startswith("event")]
+    assert 12 <= len(events) <= 20
+    assert all(value["where"][-1] == "Europe" for value in events)
+    photos = [value for value in events if "photo" in value]
+    assert len(photos) == 3
+    for photo_event in photos:
+        for role in photo_event["photo"]["fills"]:
+            assert photo_event[role] == "<PHOTO>" and photo_event["photo"]["gold"][role]
+    narrator = chain_of(day["coreference_chains"], persona["name"])
+    assert len(narrator["mentions"]) == len(events)
+    fields = {mention["field"] for chain in day["coreference_chains"] for mention in chain["mentions"]}
+    assert "photo.gold.with_whom" in fields
+
+
+def test_saved_persona_gold_is_up_to_date():
+    """eval/live/<name>/gold.json must be regenerated (python eval/make_gold.py) after a CSV change."""
+    for folder in PERSONA_DIRS:
+        saved = json.loads(open(os.path.join(folder, make_gold.GOLD_FILE), encoding="utf-8").read())
+        assert saved == make_gold.gold_of(folder), folder

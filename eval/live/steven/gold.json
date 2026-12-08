@@ -1,0 +1,554 @@
+{
+  "event1": {
+    "event_type": "personal_care",
+    "event_label": "getting up",
+    "who": [
+      "Steven"
+    ],
+    "what": [],
+    "description": "slept through the morning and got up around noon",
+    "human_turn": [],
+    "where": [
+      "bedroom",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "12:00",
+      "12 o'clock",
+      "around noon",
+      "midday"
+    ],
+    "how_long": 10,
+    "with_what": [],
+    "with_whom": []
+  },
+  "event2": {
+    "event_type": "household",
+    "event_label": "making lunch",
+    "who": [
+      "Steven"
+    ],
+    "what": "<PHOTO>",
+    "description": "cooked pasta with tomato sauce for lunch",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "12:10",
+      "ten past twelve",
+      "12 o'clock",
+      "around noon",
+      "midday"
+    ],
+    "how_long": 30,
+    "with_what": "<PHOTO>",
+    "with_whom": [],
+    "photo": {
+      "file": "photos/steven_lunch.jpg",
+      "note": "A pot of pasta and a pan of tomato sauce on a kitchen stove, ingredients on the counter, nobody in the picture",
+      "fills": [
+        "what",
+        "with_what"
+      ],
+      "gold": {
+        "what": [
+          "pasta",
+          "tomato sauce"
+        ],
+        "with_what": [
+          "pan",
+          "pot"
+        ]
+      }
+    }
+  },
+  "event3": {
+    "event_type": "meal",
+    "event_label": "eating lunch",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "pasta"
+    ],
+    "description": "ate the pasta he made before leaving for class",
+    "human_turn": [],
+    "where": [
+      "living room",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "12:40",
+      "twenty to one",
+      "1 o'clock",
+      "around noon",
+      "midday"
+    ],
+    "how_long": 20,
+    "with_what": [],
+    "with_whom": []
+  },
+  "event4": {
+    "event_type": "travel",
+    "event_label": "going to campus",
+    "who": [
+      "Steven"
+    ],
+    "what": [],
+    "description": "cycled to the VU campus for his afternoon class",
+    "human_turn": [],
+    "where": [
+      "campus",
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "13:15",
+      "quarter past one",
+      "1 o'clock",
+      "early in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event5": {
+    "event_type": "study",
+    "event_label": "afternoon class",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "lecture"
+    ],
+    "description": "attended his afternoon class with his classmates Damla and Giray",
+    "human_turn": [],
+    "where": [
+      "classroom",
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "14:00",
+      "2 o'clock",
+      "early in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 90,
+    "with_what": [
+      "laptop"
+    ],
+    "with_whom": [
+      "Damla, his classmate",
+      "Giray, his classmate",
+      "the other students, from his class"
+    ]
+  },
+  "event6": {
+    "event_type": "study",
+    "event_label": "group project meeting",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "group project"
+    ],
+    "description": "met with his classmates Damla and Giray after class to work on their group project",
+    "human_turn": [],
+    "where": [
+      "study room",
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "15:45",
+      "quarter to four",
+      "4 o'clock",
+      "late in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 60,
+    "with_what": "<PHOTO>",
+    "with_whom": "<PHOTO>",
+    "photo": {
+      "file": "photos/steven_meeting.jpg",
+      "note": "A table in a study room with three laptops and cups of coffee, two students (Damla and Giray) sitting at it",
+      "fills": [
+        "with_what",
+        "with_whom"
+      ],
+      "gold": {
+        "with_what": [
+          "laptops",
+          "coffee"
+        ],
+        "with_whom": [
+          "Damla",
+          "Giray"
+        ]
+      }
+    }
+  },
+  "event7": {
+    "event_type": "travel",
+    "event_label": "going home",
+    "who": [
+      "Steven"
+    ],
+    "what": [],
+    "description": "cycled home from campus",
+    "human_turn": [],
+    "where": [
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "18:00",
+      "6 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event8": {
+    "event_type": "household",
+    "event_label": "making dinner",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "chicken",
+      "rice",
+      "vegetables"
+    ],
+    "description": "cooked chicken with rice and vegetables in a wok",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "18:40",
+      "twenty to seven",
+      "7 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 35,
+    "with_what": [
+      "wok"
+    ],
+    "with_whom": []
+  },
+  "event9": {
+    "event_type": "meal",
+    "event_label": "eating dinner",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "chicken",
+      "rice",
+      "vegetables"
+    ],
+    "description": "sat down and had the dinner he made",
+    "human_turn": [],
+    "where": [
+      "living room",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "19:15",
+      "quarter past seven",
+      "7 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 25,
+    "with_what": [],
+    "with_whom": []
+  },
+  "event10": {
+    "event_type": "household",
+    "event_label": "loading the dishwasher",
+    "who": [
+      "Steven"
+    ],
+    "what": "<PHOTO>",
+    "description": "put the dirty dishes in the dishwasher after dinner",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "19:40",
+      "twenty to eight",
+      "8 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 10,
+    "with_what": "<PHOTO>",
+    "with_whom": [],
+    "photo": {
+      "file": "photos/steven_dishwasher.jpg",
+      "note": "An open dishwasher with dirty plates and a wok in a kitchen, nobody in the picture",
+      "fills": [
+        "what",
+        "with_what"
+      ],
+      "gold": {
+        "what": [
+          "dirty dishes"
+        ],
+        "with_what": [
+          "dishwasher"
+        ]
+      }
+    }
+  },
+  "event11": {
+    "event_type": "leisure",
+    "event_label": "playing GTA 6",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "GTA 6"
+    ],
+    "description": "played GTA 6 on his game console",
+    "human_turn": [],
+    "where": [
+      "living room",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "20:00",
+      "8 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 120,
+    "with_what": [
+      "game console",
+      "controller"
+    ],
+    "with_whom": []
+  },
+  "event12": {
+    "event_type": "personal_care",
+    "event_label": "taking a shower",
+    "who": [
+      "Steven"
+    ],
+    "what": [],
+    "description": "took a shower before bed",
+    "human_turn": [],
+    "where": [
+      "bathroom",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "22:40",
+      "twenty to eleven",
+      "11 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 15,
+    "with_what": [],
+    "with_whom": []
+  },
+  "event13": {
+    "event_type": "personal_care",
+    "event_label": "going to bed",
+    "who": [
+      "Steven"
+    ],
+    "what": [],
+    "description": "went to bed and fell asleep",
+    "human_turn": [],
+    "where": [
+      "bedroom",
+      "his home",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "23:00",
+      "11 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 10,
+    "with_what": [],
+    "with_whom": []
+  },
+  "coreference_chains": [
+    {
+      "entity_id": "steven",
+      "name": "Steven",
+      "type": "person",
+      "description": "the narrator",
+      "mentions": [
+        {
+          "event": "event1",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event2",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event3",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event4",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event5",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event6",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event7",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event8",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event9",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event10",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event11",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event12",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event13",
+          "field": "who",
+          "mention": "Steven"
+        }
+      ]
+    },
+    {
+      "entity_id": "damla",
+      "name": "Damla",
+      "type": "person",
+      "description": "his classmate",
+      "mentions": [
+        {
+          "event": "event5",
+          "field": "with_whom",
+          "mention": "Damla, his classmate"
+        },
+        {
+          "event": "event6",
+          "field": "photo.gold.with_whom",
+          "mention": "Damla"
+        }
+      ]
+    },
+    {
+      "entity_id": "giray",
+      "name": "Giray",
+      "type": "person",
+      "description": "his classmate",
+      "mentions": [
+        {
+          "event": "event5",
+          "field": "with_whom",
+          "mention": "Giray, his classmate"
+        },
+        {
+          "event": "event6",
+          "field": "photo.gold.with_whom",
+          "mention": "Giray"
+        }
+      ]
+    },
+    {
+      "entity_id": "students",
+      "name": "students",
+      "type": "group",
+      "description": "from his class",
+      "mentions": [
+        {
+          "event": "event5",
+          "field": "with_whom",
+          "mention": "the other students, from his class"
+        }
+      ]
+    }
+  ]
+}
