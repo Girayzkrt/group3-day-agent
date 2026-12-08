@@ -1,0 +1,689 @@
+{
+  "event1": {
+    "event_type": "meal",
+    "event_label": "breakfast with Duru",
+    "who": [
+      "Damla"
+    ],
+    "what": "<PHOTO>",
+    "description": "made coffee and had eggs and toast for breakfast with her sister Duru",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "08:45",
+      "quarter to nine",
+      "9 o'clock",
+      "early in the morning",
+      "morning"
+    ],
+    "how_long": 45,
+    "with_what": [
+      "coffee machine"
+    ],
+    "with_whom": "<PHOTO>",
+    "photo": {
+      "file": "photos/damla_breakfast.jpg",
+      "note": "A kitchen table with two cups of coffee, a plate of fried eggs and toast, a young woman (Duru) sitting at the table",
+      "fills": [
+        "what",
+        "with_whom"
+      ],
+      "gold": {
+        "what": [
+          "coffee",
+          "eggs",
+          "toast"
+        ],
+        "with_whom": [
+          "her sister Duru"
+        ]
+      }
+    }
+  },
+  "event2": {
+    "event_type": "travel",
+    "event_label": "cycling to the gym",
+    "who": [
+      "Damla"
+    ],
+    "what": [],
+    "description": "cycled to the VU sports centre",
+    "human_turn": [],
+    "where": [
+      "VU Sportcentrum",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "09:50",
+      "ten to ten",
+      "10 o'clock",
+      "in the morning",
+      "morning"
+    ],
+    "how_long": 10,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event3": {
+    "event_type": "sport",
+    "event_label": "workout at the gym",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "strength training"
+    ],
+    "description": "did a strength workout at the VU sports centre",
+    "human_turn": [],
+    "where": [
+      "VU Sportcentrum",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "10:00",
+      "10 o'clock",
+      "in the morning",
+      "morning"
+    ],
+    "how_long": 60,
+    "with_what": [
+      "dumbbells"
+    ],
+    "with_whom": []
+  },
+  "event4": {
+    "event_type": "travel",
+    "event_label": "cycling home",
+    "who": [
+      "Damla"
+    ],
+    "what": [],
+    "description": "cycled home from the gym",
+    "human_turn": [],
+    "where": [
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "11:00",
+      "11 o'clock",
+      "late in the morning",
+      "morning"
+    ],
+    "how_long": 10,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event5": {
+    "event_type": "meal",
+    "event_label": "protein shake and shower",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "strawberry vanilla protein shake"
+    ],
+    "description": "drank a strawberry vanilla protein shake and took a shower",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "11:10",
+      "ten past eleven",
+      "11 o'clock",
+      "late in the morning",
+      "morning"
+    ],
+    "how_long": 20,
+    "with_what": [
+      "shaker"
+    ],
+    "with_whom": []
+  },
+  "event6": {
+    "event_type": "work",
+    "event_label": "working from home",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "software development"
+    ],
+    "description": "worked from home on her laptop as a software developer",
+    "human_turn": [],
+    "where": [
+      "her room",
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "11:30",
+      "half past eleven",
+      "11 o'clock",
+      "late in the morning",
+      "morning"
+    ],
+    "how_long": 240,
+    "with_what": [
+      "laptop"
+    ],
+    "with_whom": []
+  },
+  "event7": {
+    "event_type": "work",
+    "event_label": "work meeting with John",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "project planning"
+    ],
+    "description": "had an online meeting with her colleague John about the project planning",
+    "human_turn": [],
+    "where": [
+      "her room",
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "13:00",
+      "1 o'clock",
+      "early in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 90,
+    "with_what": [
+      "laptop"
+    ],
+    "with_whom": [
+      "her colleague John"
+    ]
+  },
+  "event8": {
+    "event_type": "travel",
+    "event_label": "cycling to tennis",
+    "who": [
+      "Damla"
+    ],
+    "what": [],
+    "description": "cycled to the tennis club in the Amstelpark",
+    "human_turn": [],
+    "where": [
+      "Amstelpark tennis club",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "15:45",
+      "quarter to four",
+      "4 o'clock",
+      "late in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 15,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event9": {
+    "event_type": "sport",
+    "event_label": "tennis class",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "tennis"
+    ],
+    "description": "played tennis in her tennis class with her friend Angelica",
+    "human_turn": [],
+    "where": [
+      "tennis court",
+      "Amstelpark tennis club",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "16:00",
+      "4 o'clock",
+      "late in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 60,
+    "with_what": "<PHOTO>",
+    "with_whom": "<PHOTO>",
+    "photo": {
+      "file": "photos/damla_tennis.jpg",
+      "note": "A clay tennis court, a racket and two tennis balls on a bench in front, a young woman (Angelica) playing with a racket",
+      "fills": [
+        "with_what",
+        "with_whom"
+      ],
+      "gold": {
+        "with_what": [
+          "tennis racket",
+          "tennis balls"
+        ],
+        "with_whom": [
+          "Angelica, a friend from her tennis class",
+          "the tennis coach"
+        ]
+      }
+    }
+  },
+  "event10": {
+    "event_type": "social",
+    "event_label": "beers after tennis",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "beer"
+    ],
+    "description": "had a beer and talked with Angelica at the tennis club bar",
+    "human_turn": [],
+    "where": [
+      "bar",
+      "Amstelpark tennis club",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "17:00",
+      "5 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 60,
+    "with_what": [],
+    "with_whom": [
+      "Angelica"
+    ]
+  },
+  "event11": {
+    "event_type": "shopping",
+    "event_label": "grocery shopping",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "chicken",
+      "potatoes",
+      "cheese",
+      "bread"
+    ],
+    "description": "cycled to Albert Heijn to buy chicken potatoes cheese and bread for dinner and cycled home",
+    "human_turn": [],
+    "where": [
+      "Albert Heijn",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "18:00",
+      "6 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "bike",
+      "shopping bag"
+    ],
+    "with_whom": []
+  },
+  "event12": {
+    "event_type": "household",
+    "event_label": "cooking dinner",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "chicken",
+      "potatoes"
+    ],
+    "description": "cooked chicken with potatoes in the oven",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "19:00",
+      "7 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "oven"
+    ],
+    "with_whom": []
+  },
+  "event13": {
+    "event_type": "meal",
+    "event_label": "dinner with Duru",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "chicken",
+      "potatoes"
+    ],
+    "description": "ate the chicken and potatoes with her sister Duru",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "19:30",
+      "half past seven",
+      "7 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [],
+    "with_whom": [
+      "Duru"
+    ]
+  },
+  "event14": {
+    "event_type": "travel",
+    "event_label": "tram to the cinema",
+    "who": [
+      "Damla"
+    ],
+    "what": [],
+    "description": "took the tram to the cinema in the city centre",
+    "human_turn": [],
+    "where": [
+      "Pathé de Munt",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "20:15",
+      "quarter past eight",
+      "8 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "tram"
+    ],
+    "with_whom": []
+  },
+  "event15": {
+    "event_type": "leisure",
+    "event_label": "watching a film at the cinema",
+    "who": [
+      "Damla"
+    ],
+    "what": [
+      "The Hunger Games: Sunrise on the Reaping"
+    ],
+    "description": "watched the new Hunger Games film Sunrise on the Reaping with her friend Giray",
+    "human_turn": [],
+    "where": [
+      "Pathé de Munt",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "21:00",
+      "9 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 175,
+    "with_what": "<PHOTO>",
+    "with_whom": [
+      "her friend Giray"
+    ],
+    "photo": {
+      "file": "photos/damla_cinema.jpg",
+      "note": "Two hands holding buckets of popcorn in a dark cinema hall with red seats, a film scene with an archer on the big screen",
+      "fills": [
+        "with_what"
+      ],
+      "gold": {
+        "with_what": [
+          "popcorn"
+        ]
+      }
+    }
+  },
+  "event16": {
+    "event_type": "travel",
+    "event_label": "tram home",
+    "who": [
+      "Damla"
+    ],
+    "what": [],
+    "description": "took the tram home after the film",
+    "human_turn": [],
+    "where": [
+      "her house",
+      "Amstelveen",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "23:55",
+      "five to twelve",
+      "12 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "tram"
+    ],
+    "with_whom": []
+  },
+  "coreference_chains": [
+    {
+      "entity_id": "damla",
+      "name": "Damla",
+      "type": "person",
+      "description": "the narrator",
+      "mentions": [
+        {
+          "event": "event1",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event2",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event3",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event4",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event5",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event6",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event7",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event8",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event9",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event10",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event11",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event12",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event13",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event14",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event15",
+          "field": "who",
+          "mention": "Damla"
+        },
+        {
+          "event": "event16",
+          "field": "who",
+          "mention": "Damla"
+        }
+      ]
+    },
+    {
+      "entity_id": "duru",
+      "name": "Duru",
+      "type": "person",
+      "description": "Damla's sister",
+      "mentions": [
+        {
+          "event": "event1",
+          "field": "photo.gold.with_whom",
+          "mention": "her sister Duru"
+        },
+        {
+          "event": "event13",
+          "field": "with_whom",
+          "mention": "Duru"
+        }
+      ]
+    },
+    {
+      "entity_id": "john",
+      "name": "John",
+      "type": "person",
+      "description": "Damla's colleague",
+      "mentions": [
+        {
+          "event": "event7",
+          "field": "with_whom",
+          "mention": "her colleague John"
+        }
+      ]
+    },
+    {
+      "entity_id": "angelica",
+      "name": "Angelica",
+      "type": "person",
+      "description": "a friend from her tennis class",
+      "mentions": [
+        {
+          "event": "event9",
+          "field": "photo.gold.with_whom",
+          "mention": "Angelica, a friend from her tennis class"
+        },
+        {
+          "event": "event10",
+          "field": "with_whom",
+          "mention": "Angelica"
+        }
+      ]
+    },
+    {
+      "entity_id": "tennis_coach",
+      "name": "tennis coach",
+      "type": "person",
+      "description": "Damla's coach",
+      "mentions": [
+        {
+          "event": "event9",
+          "field": "photo.gold.with_whom",
+          "mention": "the tennis coach"
+        }
+      ]
+    },
+    {
+      "entity_id": "giray",
+      "name": "Giray",
+      "type": "person",
+      "description": "Damla's friend",
+      "mentions": [
+        {
+          "event": "event15",
+          "field": "with_whom",
+          "mention": "her friend Giray"
+        }
+      ]
+    }
+  ]
+}

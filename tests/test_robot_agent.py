@@ -136,3 +136,20 @@ def test_two_untimed_photos_each_get_their_own_question():
     second = agent.on_turn("s", Turn("That was at 10 with Anna.")).text
     assert {first, second} == {PHOTO_QUESTION.format(label="building a sandcastle"),
                                PHOTO_QUESTION.format(label="a picnic")}
+
+
+def test_finalize_gives_the_course_format_with_coreference_chains():
+    from cltl.day_agent.output import validate_day
+    agent = robot({"That was dinner at 7 pm with Lotte.": [slots("pasta dinner", "meal", start_time="19:00",
+                                                                 how_long=60, with_whom=["Lotte"])]})
+    agent.on_photo("s", Seed("p1", "sharing a meal", ["plates"], ["dining room"]))
+    agent.on_turn("s", Turn("Emma"))
+    agent.on_turn("s", Turn("Amsterdam, the Netherlands."))
+    agent.on_turn("s", Turn("That was dinner at 7 pm with Lotte."))
+    snapshot = agent.finalize("s")
+    assert validate_day(snapshot.day) == []
+    chains = {chain["name"]: chain for chain in snapshot.day["coreference_chains"]}
+    assert set(chains) == {"Emma", "Lotte"}
+    dinner = next(key for key, event in snapshot.day.items() if key.startswith("event") and event["with_whom"])
+    assert chains["Lotte"]["mentions"] == [{"event": dinner, "field": "with_whom", "mention": "Lotte"}]
+    assert snapshot.photo_events["p1"] in snapshot.day  # the keys still match the photo map
