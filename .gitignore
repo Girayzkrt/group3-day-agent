@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local Leolani/Qwen credentials, selected media and experiment results
+.env.*
+!.env.example
+API.txt
+*apiKey*.csv
+custom_server.config*
+custom.config
+runs/
+photo-probe-results/
+local-media/
+*.wav
+*.jpg
+*.jpeg
+*.webp
+*.png
