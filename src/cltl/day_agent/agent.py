@@ -89,6 +89,8 @@ CONTINUE_QUESTION = "And what did you do after {label}, around {time}?"
 CONTINUE_QUESTION_NO_TIME = "And what did you do after {label}?"
 # A6: when we do not know how long X took, ask when it ended instead of guessing "+30 minutes" out loud
 CONTINUE_QUESTION_ASK_END = "When did {label} end, and what did you do after that?"
+# A name correction without a name to replace looks for the person in the previous answer, then this many earlier ones
+NAME_LOOKBACK = 2
 PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
 # The answer to the photo question only renames the photo event when it refers back to it: a photo word, one of
 # these phrases ("that was dinner"), or a word shared with the photo's label, objects or place. "I made lunch at 12"
@@ -356,6 +358,7 @@ class DayAgent:
         self.detailed_ids = set()  # events that already had their one detail question while walking
         self.detail_targets = []  # events the last question asked a detail about
         self.last_utterance = self.previous_utterance = ""  # A name correction looks back one answer
+        self.earlier_utterances = []  # and, if that answer named nobody, a few answers further (NAME_LOOKBACK)
         self.photo_target = None  # the photo event the last question was about
         self.reasked_photos = set()  # photos whose question came back once because the answer was about else
         self.asked_end = set()  # events we asked "when did X end?" about
@@ -444,6 +447,8 @@ class DayAgent:
     def _on_events(self, utterance):
         name_fix = parse_name_correction(utterance)
         previous_ids = list(self.recent_ids)
+        if self.previous_utterance:
+            self.earlier_utterances = (self.earlier_utterances + [self.previous_utterance])[-NAME_LOOKBACK:]
         self.previous_utterance, self.last_utterance = self.last_utterance, utterance
         correcting = bool(self.echoed) and is_correction(utterance) and not name_fix
         # before extracting: the extractor may add the new name to the same event, which must not look like the
@@ -495,15 +500,17 @@ class DayAgent:
             return NAME_ACK.format(name=new) if changed else ""
         # the person to rename: one the user named in the previous answer (the extractor may also have touched
         # older events in that answer, e.g. "breakfast with Lotte"), else the last person of the newest event
-        said = set(re.findall(r"[A-Z][\w'-]*", self.previous_utterance))
         ids = [i for i in previous_ids if i in self.timeline.events]
         ids += [i for i in reversed(list(self.timeline.events)) if i not in ids]
-        for event_id in ids:
-            event = self.timeline.events[event_id]
-            for n in reversed(range(len(event.with_whom))):
-                if set(re.findall(r"[A-Z][\w'-]*", event.with_whom[n])) & said:
-                    event.with_whom[n] = replace_name(event.with_whom[n], None, new)
-                    return NAME_ACK.format(name=new)
+        # newest answer first: "Actually, his name is Murat" may come one or two answers after "with my cousin Mehmet"
+        for utterance in [self.previous_utterance] + self.earlier_utterances[::-1]:
+            said = set(re.findall(r"[A-Z][\w'-]*", utterance))
+            for event_id in ids:
+                event = self.timeline.events[event_id]
+                for n in reversed(range(len(event.with_whom))):
+                    if set(re.findall(r"[A-Z][\w'-]*", event.with_whom[n])) & said:
+                        event.with_whom[n] = replace_name(event.with_whom[n], None, new)
+                        return NAME_ACK.format(name=new)
         for event_id in ids:
             event = self.timeline.events[event_id]
             if event.with_whom:
