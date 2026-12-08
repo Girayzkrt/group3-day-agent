@@ -42,7 +42,7 @@ RELATION_WORDS = {"friend", "friends", "flatmate", "roommate", "housemate", "col
                   "teacher", "lecturer", "student", "students", "classmate", "classmates", "teammate", "teammates",
                   "grandmother", "grandfather", "grandson", "granddaughter", "cousin", "aunt", "uncle", "nephew",
                   "niece", "patient", "patients", "client", "clients", "customer", "customers", "doctor", "nurse",
-                  "instructor", "coach", "trainer", "dog", "cat"}
+                  "instructor", "coach", "trainer", "dog", "cat", "assistant", "parents"}
 # A mention without a proper name is a group if it has a number or one of these words, or a plural head noun
 GROUP_WORDS = {"friends", "family", "people", "colleagues", "students", "classmates", "team", "group", "parents",
                "participants", "patients", "customers", "clients", "kids", "children", "everyone", "teammates",
@@ -55,6 +55,8 @@ SYNONYMS = {"mum": "mother", "mom": "mother", "mommy": "mother", "dad": "father"
 
 NUMBER_WORDS = {"two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "dozen", "couple", "several", "many",
                 "few"}
+# Lowercase parts of a surname: "Mrs. de Boer", "Lisa van der Berg"
+NAME_PARTICLES = {"de", "van", "der", "den", "ter", "te", "von", "di", "da", "du", "le", "la", "el", "al"}
 # Values that are not a mention, e.g. "<PHOTO>" placeholders in the example days
 PLACEHOLDER = re.compile(r"^\s*<[^>]*>\s*$")
 NAME_TOKEN = re.compile(r"^[A-Z][\w'.-]*$")
@@ -78,17 +80,29 @@ def proper_name(text: str) -> list:
     run counts; the part after a comma is usually a description."""
     head = str(text).split(",")[0]
     words = tokens(head)
-    runs, run = [], []
-    for word in words:
+    runs, run, after_of, previous = [], [], False, ""
+    for index, word in enumerate(words):
         bare = word.rstrip(".")
+        following = words[index + 1] if index + 1 < len(words) else ""
+        if bare.lower() in NAME_PARTICLES and (NAME_TOKEN.match(following) or following.lower() in NAME_PARTICLES) \
+                and (run or previous.rstrip(".") in TITLES):  # "Mrs. de Boer", "Lisa van der Berg"
+            if not run:
+                after_of = previous == "of"
+            run.append(bare.lower())
+            previous = bare.lower()
+            continue
         if NAME_TOKEN.match(word) and bare.lower() not in FUNCTION_WORDS and not word.endswith("'s"):
+            if not run and not after_of:
+                after_of = previous == "of"  # "the parents of Noah": Noah is not the person meant
             if bare.lower() not in TITLES:
                 run.append(strip_possessive(bare))
+            previous = bare.lower()
             continue
-        if run:
+        if run and not after_of:
             runs.append(run)
-            run = []
-    if run:
+        run, after_of = [], False
+        previous = bare.lower()
+    if run and not after_of:
         runs.append(run)
     # a relation word at the start of a sentence is capitalised too ("Flatmate Lotte"): drop it from the name
     for run in runs:
@@ -177,6 +191,14 @@ def merge_aliases(keys: list) -> dict:
     return resolved
 
 
+def other_owner(text: str, narrator: str = ""):
+    """The name of someone else the mention belongs to: "the parents of Noah" / "Noah's parents" -> "Noah"."""
+    match = re.search(r"\bof\s+([A-Z][\w-]*)", str(text)) or re.search(r"\b([A-Z][\w-]*)'s\b", str(text))
+    if match and match.group(1).lower() != str(narrator).lower() and match.group(1).lower() not in FUNCTION_WORDS:
+        return match.group(1)
+    return None
+
+
 def name_of(texts: list, kind: str, words: frozenset, narrator: str) -> str:
     """A readable name: the proper name as written ("Dr. Bakker" keeps its title), or "<narrator>'s mother" for a
     relation with a possessive, else the content words ("fellow students")."""
@@ -191,6 +213,9 @@ def name_of(texts: list, kind: str, words: frozenset, narrator: str) -> str:
             title_and_name.append(word)
         # drop a trailing title-only word ("Dr" with no name after it cannot happen, the key has a name)
         return " ".join(title_and_name) or longest
+    owned = [text for text in texts if other_owner(text, narrator)]
+    if owned:  # "the parents of Noah" stays as it is, without the article
+        return re.sub(r"^(the|a|an)\s+", "", max(owned, key=len).strip(), flags=re.IGNORECASE)
     longest = max(texts, key=lambda text: len(content_words(text)))
     core = " ".join(content_words(longest)) or longest
     possessive = re.match(r"^(her|his|their|my)\b", longest.strip(), re.IGNORECASE)
@@ -202,6 +227,13 @@ def name_of(texts: list, kind: str, words: frozenset, narrator: str) -> str:
 def description_of(texts: list, narrator: str, is_narrator: bool) -> str:
     if is_narrator:
         return "the narrator"
+    # "Mr. Peters, the head teacher": the words after the comma describe the person best
+    after_comma = [text.split(",", 1)[1].strip() for text in texts if "," in text]
+    if after_comma:
+        return after_comma[0]
+    owners = [other_owner(text, narrator) for text in texts if other_owner(text, narrator)]
+    if owners:  # the relation is to someone else, not to the narrator
+        return f"related to {owners[0]}"
     relations = []
     for text in texts:
         for word in content_words(text):
@@ -209,8 +241,7 @@ def description_of(texts: list, narrator: str, is_narrator: bool) -> str:
                 relations.append(word)
     if relations:
         return f"{narrator}'s {' / '.join(relations)}" if narrator else " / ".join(relations)
-    after_comma = [text.split(",", 1)[1].strip() for text in texts if "," in text]
-    return after_comma[0] if after_comma else ""
+    return ""
 
 
 def find_entity(chains: list, name: str):

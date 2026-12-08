@@ -186,3 +186,22 @@ def test_blanc_perfect_and_all_merged(example_day, scorer):
     mentions = [m for chain in merged["coreference_chains"] for m in chain["mentions"]]
     merged["coreference_chains"] = [{"entity_id": "everyone", "mentions": mentions}]
     assert blanc_module.blanc(example_day, merged, alignment, scorer.jaccard_match)["blanc"] < 0.75
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# More coreference cases found while writing the live personas
+# ---------------------------------------------------------------------------------------------------------------------
+
+def test_name_after_of_is_not_the_person():
+    chain = chain_of(build_chains({"event1": event("meeting", with_whom=["the parents of Noah"])}, "Lisa"),
+                     "the parents of Noah")
+    assert chain["name"] == "parents of Noah" and chain["type"] == "group" and "Lisa" not in chain["description"]
+
+
+def test_dutch_name_particles_stay_in_the_name():
+    chains = build_chains({"event1": event("therapy", with_whom=["Mrs. de Boer, a patient with a new hip"]),
+                           "event2": event("walk", with_whom=["Boer"])}, "Marco")
+    chain = chain_of(chains, "Boer")
+    assert chain["name"] == "Mrs. de Boer" and len(chain["mentions"]) == 2
+    assert chain["description"] == "a patient with a new hip"
+
