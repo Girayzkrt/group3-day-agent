@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Course server credentials (lecture 5), never commit
+config/custom_server.config
