@@ -16,6 +16,7 @@ Placeholders for later tasks: question wording (A3, gaps.question_for), confirma
 `confidence` argument is stored but not used yet), the stopping rule (A5), photos opening the talk (B4).
 """
 
+import dataclasses
 import json
 import os
 import re
@@ -89,6 +90,10 @@ CONTINUE_QUESTION_NO_TIME = "And what did you do after {label}?"
 # A6: when we do not know how long X took, ask when it ended instead of guessing "+30 minutes" out loud
 CONTINUE_QUESTION_ASK_END = "When did {label} end, and what did you do after that?"
 PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
+# The answer to the photo question only renames the photo event when it refers back to it: a photo word, one of
+# these phrases ("that was dinner"), or a word shared with the photo's label, objects or place. "I made lunch at 12"
+# after a sandcastle photo is a new activity, and the photo is asked about again later
+PHOTO_REFERENCE_PHRASES = ("that was", "this was", "it was", "that is", "this is", "it is", "there", "we were")
 # A photo event (B3) without a time: ask about the photo itself, its time and the people in it
 PHOTO_QUESTION = "Tell me about your photo of {label}: when was that, and who was with you?"
 NAME_ACK = "Thank you, {name} it is."
@@ -275,6 +280,45 @@ def stems(label: str) -> set:
     return {re.sub(r"(ing|s)$", "", word) if len(word) > 5 else word for word in get_words(label)}
 
 
+def refers_to_photo(utterance: str, event: Event, photo: Event) -> bool:
+    """Is this answer (and the event extracted from it) about the photo? See PHOTO_REFERENCE_PHRASES."""
+    text = " " + " ".join(re.findall(r"[a-z']+", utterance.lower())) + " "
+    if get_words(utterance) & PHOTO_WORDS or any(f" {phrase} " in text for phrase in PHOTO_REFERENCE_PHRASES):
+        return True
+    words = lambda e: stems(" ".join([e.event_label] + list(e.what) + list(e.where)))
+    return bool(words(event) & words(photo))
+
+
+NOT_STATE = {"extractor", "max_answers", "max_events", "output_folder", "ask_home", "timeline"}
+
+
+def _encode(value):
+    """JSON-compatible form of a DayAgent attribute: sets, tuples and dicts (gap_key has tuple keys) are tagged."""
+    if isinstance(value, (set, frozenset)):
+        return {"set": [_encode(item) for item in value]}
+    if isinstance(value, tuple):
+        return {"tuple": [_encode(item) for item in value]}
+    if isinstance(value, list):
+        return [_encode(item) for item in value]
+    if isinstance(value, dict):
+        return {"pairs": [[_encode(key), _encode(item)] for key, item in value.items()]}
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TypeError(f"Cannot save a {type(value).__name__} in the agent state")
+
+
+def _decode(value):
+    if isinstance(value, list):
+        return [_decode(item) for item in value]
+    if isinstance(value, dict):
+        if "set" in value:
+            return {_decode(item) for item in value["set"]}
+        if "tuple" in value:
+            return tuple(_decode(item) for item in value["tuple"])
+        return {_decode(key): _decode(item) for key, item in value["pairs"]}
+    return value
+
+
 def gap_key(gap):
     """Identifies a gap across turns, to count how often it was asked."""
     if gap.kind == "empty_stretch":
@@ -314,6 +358,22 @@ class DayAgent:
         self.carried_added = 0
         self.last_confidence = None
         self.path = None
+
+    # ---- saving and restoring (the robot bridge restarts without calling the LLM again)
+
+    def to_state(self) -> dict:
+        """The conversation state as a JSON-compatible value: the timeline plus every dialogue attribute.
+        The extractor and the settings given to __init__ are not part of it."""
+        fields = {name: _encode(value) for name, value in vars(self).items() if name not in NOT_STATE}
+        return {"fields": fields, "next_id": self.timeline._next_id,
+                "events": {event_id: dataclasses.asdict(event) for event_id, event in self.timeline.events.items()}}
+
+    def load_state(self, state: dict):
+        """Undo to_state on a fresh agent (made with the same settings)."""
+        for name, value in state["fields"].items():
+            setattr(self, name, _decode(value))
+        self.timeline.events = {event_id: Event(**data) for event_id, data in state["events"].items()}
+        self.timeline._next_id = state["next_id"]
 
     # ---- the simulated-user interface
 
@@ -494,7 +554,7 @@ class DayAgent:
                 continue_time = None
             if photo_target is not None and photo_target in self.timeline.events:
                 _, score = self.timeline.best_match(event)
-                if score < MERGE_THRESHOLD:
+                if score < MERGE_THRESHOLD and refers_to_photo(utterance, event, self.timeline.events[photo_target]):
                     # the answer about the photo: the user's words name it better than the VLM's label
                     photo = self.timeline.events[photo_target]
                     photo.event_label = event.event_label or photo.event_label
@@ -503,6 +563,8 @@ class DayAgent:
                     self.apply_end_time(photo_target, slots.get("end_time"))
                     photo_target = None  # only the first new activity of the answer
                     continue
+                if score < MERGE_THRESHOLD:
+                    self.unask_photo(photo_target)  # the user moved on: ask about the photo again later
                 photo_target = None
             target = match_echoed(event, echoed) if correcting else None
             if target:
@@ -551,15 +613,22 @@ class DayAgent:
 
     def ask_gaps(self, gaps: list) -> str:
         group = group_top_question(gaps)
+        first = self.timeline.events[group[0].event_ids[0]] if group and group[0].event_ids else None
+        if group[0].kind == "no_when" and first.source == "photo":
+            # the photo question names one photo: only its gap counts as asked, the other untimed photos stay open
+            self.asked[gap_key(group[0])] = self.asked.get(gap_key(group[0]), 0) + 1
+            self.photo_target = group[0].event_ids[0]
+            return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"))
         for gap in group:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
         if group and group[0].kind == "missing_role":
             self.detail_targets = [gap.event_ids[0] for gap in group]
-        first = self.timeline.events[group[0].event_ids[0]] if group and group[0].event_ids else None
-        if group[0].kind == "no_when" and first.source == "photo":
-            self.photo_target = group[0].event_ids[0]
-            return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"))
         return self.ask(question_for(group, self.timeline))
+
+    def unask_photo(self, event_id: str) -> None:
+        """The answer to the photo question was about something else: its no_when gap may be asked again."""
+        for key in [k for k in self.asked if k[0] == "no_when" and k[-1] == (event_id,)]:
+            del self.asked[key]
 
     def apply_end_time(self, event_id: str, end_time) -> None:
         """A6: "the lecture ended at 10:45" -> how_long of the lecture, if its start is known and how_long is not."""

@@ -224,6 +224,7 @@ __marimo__/
 
 # Course server credentials (lecture 5), never commit
 config/custom_server.config
+
 # Local Leolani/Qwen credentials, selected media and experiment results
 .env.*
 !.env.example

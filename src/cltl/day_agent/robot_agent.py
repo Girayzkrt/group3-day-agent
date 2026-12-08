@@ -8,6 +8,7 @@ Start it from B's bridge with src on the path, e.g.
   agent's top gap asks when it was. The first input of a session (photo or speech) gets the agent's opening.
 - A speech turn goes to agent.respond(text, confidence) with B's confidence level (A4).
 - finalize() returns the day as it is now, without ending the conversation or writing files.
+- dump_state / restore_state let B resume a session after a restart without calling the LLM again.
 """
 
 import os
@@ -97,6 +98,19 @@ class RobotDayAgent:
         confidence = turn.level if turn.level in CONFIDENCE_LEVELS else None
         text = agent.respond(turn.text, confidence=confidence)
         return Reply(text, finished=agent.done)
+
+    # B's snapshot hooks: on a bridge restart B restores this state instead of replaying the inputs, which would
+    # call the LLM again and could rebuild a different (or, if the LLM is down, empty) timeline
+    def dump_state(self, session_id):
+        agent = self.session(session_id)
+        return {"agent": agent.to_state(), "photo_ids": dict(self.photo_ids[session_id])}
+
+    def restore_state(self, session_id, value):
+        self.agents.pop(session_id, None)
+        agent = self.session(session_id)
+        if value:
+            agent.load_state(value["agent"])
+            self.photo_ids[session_id] = dict(value["photo_ids"])
 
     def finalize(self, session_id):
         agent = self.session(session_id)
