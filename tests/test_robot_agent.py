@@ -159,3 +159,21 @@ def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_o
     assert other.on_turn("s", Turn("I woke up at 7.")).text == question
     assert other.on_turn("s", Turn("Lunch at 12.")).text == question  # asked again once
     assert other.on_turn("s", Turn("Dinner at 7 pm.")).text != question  # not a third time
+
+
+def test_name_correction_two_answers_later_renames_the_photo_companion_not_an_older_one():
+    # the photo event is the oldest in the timeline, so "the newest event with people" would pick Anna
+    agent = robot({
+        "I had breakfast at 7 with Anna.": [slots("breakfast", start_time="07:00", how_long=30, with_whom=["Anna"])],
+        "That was at 11, a sandcastle with my cousin Mehmet.": [slots("building a sandcastle", "leisure",
+                                                                      start_time="11:00", with_whom=["my cousin Mehmet"])],
+        "Then we had lunch at a cafe.": [slots("lunch", where=["cafe"])],
+    })
+    agent.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
+    for text in ("Emma", "Amsterdam.", "I had breakfast at 7 with Anna.",
+                 "That was at 11, a sandcastle with my cousin Mehmet.", "Then we had lunch at a cafe."):
+        agent.on_turn("s", Turn(text))
+    assert agent.on_turn("s", Turn("Actually, his name is Murat.")).text.startswith("Thank you, Murat it is.")
+    snapshot = agent.finalize("s")
+    assert snapshot.day[snapshot.photo_events["p1"]]["with_whom"] == ["my cousin Murat"]
+    assert [e["with_whom"] for k, e in snapshot.day.items() if k.startswith("event") and e["event_label"] == "breakfast"] == [["Anna"]]
