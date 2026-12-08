@@ -19,6 +19,9 @@ from cltl.day_agent.timeline import Event
 # The course's llama.cpp server (README of cltl/ma-communicative-robots); override with this environment variable
 LLM_URL_ENV = "DAY_AGENT_LLM_URL"
 DEFAULT_LLM_URL = "http://localhost:8080/v1"
+# A shared server (e.g. the course's) may need a key and serve several models: set these to use it
+LLM_KEY_ENV = "DAY_AGENT_LLM_API_KEY"
+LLM_MODEL_ENV = "DAY_AGENT_LLM_MODEL"
 # A spoken answer takes much longer than a typed one: about 15 answers (name and home included) keep a live
 # conversation near 10 minutes. The simulated runs use agent.MAX_ANSWERS (25)
 LIVE_MAX_ANSWERS = 15
@@ -44,8 +47,10 @@ except ImportError:  # same fields, so this module and its tests also run withou
 
 def llm_extractor():
     from openai import OpenAI
-    client = OpenAI(base_url=os.environ.get(LLM_URL_ENV, DEFAULT_LLM_URL), api_key="none")
-    return LLMExtractor(client, client.models.list().data[0].id)
+    client = OpenAI(base_url=os.environ.get(LLM_URL_ENV, DEFAULT_LLM_URL),
+                    api_key=os.environ.get(LLM_KEY_ENV) or "none")
+    model = os.environ.get(LLM_MODEL_ENV) or client.models.list().data[0].id
+    return LLMExtractor(client, model)
 
 
 def event_from_seed(seed) -> Event:
