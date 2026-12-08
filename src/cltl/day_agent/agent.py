@@ -305,6 +305,7 @@ class DayAgent:
         self.recent_ids = []
         self.detailed_ids = set()  # events that already had their one detail question while walking
         self.detail_targets = []  # events the last question asked a detail about
+        self.last_utterance = self.previous_utterance = ""  # A name correction looks back one answer
         self.photo_target = None  # the photo event the last question was about
         self.asked_end = set()  # events we asked "when did X end?" about
         self.continue_time = None  # the time offered in the last "what did you do after ...?" question
@@ -376,6 +377,7 @@ class DayAgent:
     def _on_events(self, utterance):
         name_fix = parse_name_correction(utterance)
         previous_ids = list(self.recent_ids)
+        self.previous_utterance, self.last_utterance = self.last_utterance, utterance
         correcting = bool(self.echoed) and is_correction(utterance) and not name_fix
         # before extracting: the extractor may add the new name to the same event, which must not look like the
         # name to replace
@@ -417,23 +419,30 @@ class DayAgent:
             for event in self.timeline.events.values():
                 event.who = [new]
             return NAME_ACK.format(name=new)
-        ids = [i for i in previous_ids if i in self.timeline.events]
-        ids += [i for i in reversed(list(self.timeline.events)) if i not in ids]
-        changed = False
-        for event_id in ids:
-            event = self.timeline.events[event_id]
-            if not event.with_whom:
-                continue
-            if old:
+        if old:
+            changed = False
+            for event in self.timeline.events.values():
                 fixed = [replace_name(person, old, new) for person in event.with_whom]
                 changed |= fixed != event.with_whom
-            else:
-                fixed = event.with_whom[:-1] + [replace_name(event.with_whom[-1], None, new)]
-                changed = True
-            event.with_whom = fixed
-            if changed and not old:
-                break
-        return NAME_ACK.format(name=new) if changed else ""
+                event.with_whom = fixed
+            return NAME_ACK.format(name=new) if changed else ""
+        # the person to rename: one the user named in the previous answer (the extractor may also have touched
+        # older events in that answer, e.g. "breakfast with Lotte"), else the last person of the newest event
+        said = set(re.findall(r"[A-Z][\w'-]*", self.previous_utterance))
+        ids = [i for i in previous_ids if i in self.timeline.events]
+        ids += [i for i in reversed(list(self.timeline.events)) if i not in ids]
+        for event_id in ids:
+            event = self.timeline.events[event_id]
+            for n in reversed(range(len(event.with_whom))):
+                if set(re.findall(r"[A-Z][\w'-]*", event.with_whom[n])) & said:
+                    event.with_whom[n] = replace_name(event.with_whom[n], None, new)
+                    return NAME_ACK.format(name=new)
+        for event_id in ids:
+            event = self.timeline.events[event_id]
+            if event.with_whom:
+                event.with_whom[-1] = replace_name(event.with_whom[-1], None, new)
+                return NAME_ACK.format(name=new)
+        return ""
 
     def ask(self, question: str) -> str:
         self.question = question

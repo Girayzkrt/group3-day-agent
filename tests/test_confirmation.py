@@ -107,3 +107,20 @@ def test_name_correction_replaces_the_person_of_the_last_answer():
     assert reply.startswith("Thank you, Alice it is.")
     assert agent.day["event1"]["with_whom"] == ["my friend Alice"]
     assert len(agent.day) == 1
+
+
+def test_name_correction_renames_the_person_just_mentioned_not_an_older_one():
+    # the extractor also returned breakfast (with Lotte) for the lunch answer: Anna must be renamed, not Lotte
+    rest = {k: v for k, v in DETAILS.items() if k != "with_whom"}
+    agent = agent_with({
+        "Breakfast at 8 with Lotte.": [slots("breakfast", start_time="08:00", how_long=20, with_whom=["Lotte"], **rest)],
+        "At noon I had lunch with my friend Anna.": [
+            slots("breakfast", with_whom=["Lotte"]),
+            slots("lunch", start_time="12:00", how_long=30, with_whom=["friend Anna"], **rest)],
+        "Actually, her name is Alice.": [],
+    })
+    agent.respond("Breakfast at 8 with Lotte.")
+    agent.respond("At noon I had lunch with my friend Anna.")
+    agent.respond("Actually, her name is Alice.")
+    assert agent.day["event1"]["with_whom"] == ["Lotte"]
+    assert agent.day["event2"]["with_whom"] == ["friend Alice"]
