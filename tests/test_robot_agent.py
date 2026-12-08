@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from cltl.day_agent.agent import OPENING, PHOTO_QUESTION
 from cltl.day_agent.robot_agent import RobotDayAgent
 
-from test_agent import ScriptedExtractor, slots
+from tests.test_agent import ScriptedExtractor, slots
 
 
 @dataclass(frozen=True)

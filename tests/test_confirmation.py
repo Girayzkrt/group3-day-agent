@@ -2,7 +2,7 @@ from cltl.day_agent.agent import DayAgent
 from cltl.day_agent.confirmation import confirmation_style, echo_text, is_correction
 from cltl.day_agent.timeline import Event
 
-from test_agent import ScriptedExtractor, slots
+from tests.test_agent import ScriptedExtractor, slots
 
 # every detail role filled, so no detail question (A3) is added to the questions these tests check
 DETAILS = dict(what=["toast"], with_whom=["Lotte"], with_what=["plate"])
