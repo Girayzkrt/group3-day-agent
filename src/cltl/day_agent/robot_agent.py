@@ -1,0 +1,95 @@
+"""The DayAgent behind B's robot bridge (part_b): B calls on_photo / on_turn / finalize (part_b/contracts.py) for
+one session; this class keeps one DayAgent per session and translates.
+
+Start it from B's bridge with src on the path, e.g.
+    $env:PYTHONPATH = "src"; python -m part_b robot --agent cltl.day_agent.robot_agent:RobotDayAgent --mode live
+
+- A photo seed becomes a timeline event with source="photo" (agent.add_photo_events). It has no time yet, so the
+  agent's top gap asks when it was. The first input of a session (photo or speech) gets the agent's opening.
+- A speech turn goes to agent.respond(text, confidence) with B's confidence level (A4).
+- finalize() returns the day as it is now, without ending the conversation or writing files.
+"""
+
+import os
+from dataclasses import dataclass, field
+
+from cltl.day_agent.agent import DayAgent, LLMExtractor
+from cltl.day_agent.timeline import Event
+
+# The course's llama.cpp server (README of cltl/ma-communicative-robots); override with this environment variable
+LLM_URL_ENV = "DAY_AGENT_LLM_URL"
+DEFAULT_LLM_URL = "http://localhost:8080/v1"
+# B's levels -> the confidence the agent understands; "unknown" means B could not score the transcript
+CONFIDENCE_LEVELS = {"low", "medium", "high", "very_high"}
+
+try:  # B's reply types, when the bridge is installed next to us
+    from part_b.contracts import DaySnapshot, Reply
+except ImportError:  # same fields, so this module and its tests also run without part_b
+    @dataclass(frozen=True)
+    class Reply:
+        text: str = ""
+        photo_id: str = None
+        person_id: str = None
+        finished: bool = False
+
+    @dataclass(frozen=True)
+    class DaySnapshot:
+        day: dict
+        photo_events: dict
+        person_entities: dict = field(default_factory=dict)
+
+
+def llm_extractor():
+    from openai import OpenAI
+    client = OpenAI(base_url=os.environ.get(LLM_URL_ENV, DEFAULT_LLM_URL), api_key="none")
+    return LLMExtractor(client, client.models.list().data[0].id)
+
+
+def event_from_seed(seed) -> Event:
+    """A PhotoSeed (label, what, where, when from the VLM) as a timeline event. The people in the photo are only
+    descriptions ("the person on the left"), so with_whom stays empty until the user names them."""
+    return Event(event_type="special", event_label=seed.event_label, what=list(seed.what), where=list(seed.where),
+                 when=list(seed.when), source="photo")
+
+
+class RobotDayAgent:
+    def __init__(self, make_extractor=llm_extractor, output_folder=None):
+        self.make_extractor = make_extractor
+        self.output_folder = output_folder
+        self.agents = {}
+        self.photo_ids = {}  # session -> {photo_id: timeline event id}
+
+    def session(self, session_id) -> DayAgent:
+        if session_id not in self.agents:
+            self.agents[session_id] = DayAgent(self.make_extractor(), output_folder=self.output_folder)
+            self.photo_ids[session_id] = {}
+        return self.agents[session_id]
+
+    def on_photo(self, session_id, seed):
+        agent = self.session(session_id)
+        photos = self.photo_ids[session_id]
+        if seed.photo_id in photos:
+            return Reply()
+        photos[seed.photo_id] = agent.add_photo_events([event_from_seed(seed)])[0]
+        if agent.turn_id == 0:  # the first input opens the conversation
+            return Reply(agent.start())
+        return Reply()
+
+    def on_turn(self, session_id, turn):
+        agent = self.session(session_id)
+        if agent.done:
+            return Reply(finished=True)
+        if agent.turn_id == 0:
+            return Reply(agent.start())
+        confidence = turn.level if turn.level in CONFIDENCE_LEVELS else None
+        text = agent.respond(turn.text, confidence=confidence)
+        return Reply(text, finished=agent.done)
+
+    def finalize(self, session_id):
+        agent = self.session(session_id)
+        order = {event_id: f"event{n}" for n, (event_id, _) in enumerate(agent.timeline.sorted_events(), start=1)}
+        day = dict(agent.day)
+        day.setdefault("coreference_chains", [])  # filled by C (coref.py)
+        photo_events = {photo_id: order[event_id] for photo_id, event_id in self.photo_ids[session_id].items()
+                        if event_id in order}
+        return DaySnapshot(day, photo_events, {})

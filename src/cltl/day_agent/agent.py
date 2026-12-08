@@ -27,7 +27,7 @@ from cltl.day_agent.confirmation import (ECHO_ROLES, confirmation_style, echo_te
                                          match_echoed)
 from cltl.day_agent.gaps import (DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps,
                                  role_question)
-from cltl.day_agent.timeline import Event, Timeline, get_words, merge_into, parse_clock
+from cltl.day_agent.timeline import MERGE_THRESHOLD, Event, Timeline, get_words, merge_into, parse_clock
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Limits and the stopping rule (A5, first version)
@@ -84,6 +84,9 @@ CONTINUE_QUESTION = "And what did you do after {label}, around {time}?"
 CONTINUE_QUESTION_NO_TIME = "And what did you do after {label}?"
 # A6: when we do not know how long X took, ask when it ended instead of guessing "+30 minutes" out loud
 CONTINUE_QUESTION_ASK_END = "When did {label} end, and what did you do after that?"
+PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
+# A photo event (B3) without a time: ask about the photo itself, its time and the people in it
+PHOTO_QUESTION = "Tell me about your photo of {label}: when was that, and who was with you?"
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
 
@@ -216,6 +219,7 @@ class LLMExtractor:
             how_long that makes it end then.
             Only use what the user said: an empty list for a slot that was not mentioned, never ["alone"] or
             ["herself"]. Do not make things up. If the answer is about no activity, return an empty list.
+            If the user talks about a photo, the activity is the one marked "from a photo": use its event_label.
             If the user corrects a time or a place the agent repeated ("No, it was at 9"), give that activity with
             the SAME event_label and the corrected value.
             """
@@ -293,6 +297,7 @@ class DayAgent:
         self.recent_ids = []
         self.detailed_ids = set()  # events that already had their one detail question while walking
         self.detail_targets = []  # events the last question asked a detail about
+        self.photo_target = None  # the photo event the last question was about
         self.asked_end = set()  # events we asked "when did X end?" about
         self.continue_time = None  # the time offered in the last "what did you do after ...?" question
         # A4: events whose time/place the last question echoed, as (event_id, roles)
@@ -388,7 +393,8 @@ class DayAgent:
         for _, event in self.timeline.sorted_events():
             time = format_minutes(event.start_min) if event.time_exact else (event.when[0] if event.when else "time unknown")
             length = f", {event.how_long} min" if event.how_long else ""
-            lines.append(f"{event.event_label} ({event.event_type}), {time}{length}")
+            photo = ", from a photo" if event.source == "photo" else ""
+            lines.append(f"{event.event_label} ({event.event_type}), {time}{length}{photo}")
         return lines
 
     def extract(self, utterance: str, correcting: bool = False) -> tuple:
@@ -403,6 +409,11 @@ class DayAgent:
         self.recent_ids = []
         detail_targets, self.detail_targets = self.detail_targets, []
         continue_time = self.continue_time
+        photo_target, self.photo_target = self.photo_target, None
+        if photo_target is None and get_words(utterance) & PHOTO_WORDS:
+            # "the dinner in the photo was at seven": the one photo we have no time for yet
+            untimed = [i for i, e in self.timeline.events.items() if e.source == "photo" and not e.has_time]
+            photo_target = untimed[0] if len(untimed) == 1 else None
         added = 0
         for slots in self.extractor(context):
             if not slots.get("event_label"):
@@ -421,6 +432,18 @@ class DayAgent:
                 event.when = make_when(continue_time) + [w for w in event.when if w not in PARTS]
                 event.refresh_time()
                 continue_time = None
+            if photo_target is not None and photo_target in self.timeline.events:
+                _, score = self.timeline.best_match(event)
+                if score < MERGE_THRESHOLD:
+                    # the answer about the photo: the user's words name it better than the VLM's label
+                    photo = self.timeline.events[photo_target]
+                    photo.event_label = event.event_label or photo.event_label
+                    merge_into(photo, event)
+                    self.recent_ids.append(photo_target)
+                    self.apply_end_time(photo_target, slots.get("end_time"))
+                    photo_target = None  # only the first new activity of the answer
+                    continue
+                photo_target = None
             target = match_echoed(event, echoed) if correcting else None
             if target:
                 self.timeline.correct(target, event, ECHO_ROLES)
@@ -472,6 +495,10 @@ class DayAgent:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
         if group and group[0].kind == "missing_role":
             self.detail_targets = [gap.event_ids[0] for gap in group]
+        first = self.timeline.events[group[0].event_ids[0]] if group and group[0].event_ids else None
+        if group[0].kind == "no_when" and first.source == "photo":
+            self.photo_target = group[0].event_ids[0]
+            return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"))
         return self.ask(question_for(group, self.timeline))
 
     def apply_end_time(self, event_id: str, end_time) -> None:
