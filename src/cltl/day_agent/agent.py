@@ -96,6 +96,8 @@ PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
 PHOTO_REFERENCE_PHRASES = ("that was", "this was", "it was", "that is", "this is", "it is", "there", "we were")
 # A photo event (B3) without a time: ask about the photo itself, its time and the people in it
 PHOTO_QUESTION = "Tell me about your photo of {label}: when was that, and who was with you?"
+# The same for a photo without a VLM description (B's placeholder when Qwen is not configured): no label to name
+PHOTO_QUESTION_NO_DETAILS = "Tell me about the photo you showed me: what were you doing, when was that, and who was with you?"
 NAME_ACK = "Thank you, {name} it is."
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
@@ -623,6 +625,8 @@ class DayAgent:
             # the photo question names one photo: only its gap counts as asked, the other untimed photos stay open
             self.asked[gap_key(group[0])] = self.asked.get(gap_key(group[0]), 0) + 1
             self.photo_target = group[0].event_ids[0]
+            if not first.what and not first.where:
+                return self.ask(PHOTO_QUESTION_NO_DETAILS)
             return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"))
         for gap in group:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1

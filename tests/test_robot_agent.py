@@ -1,7 +1,7 @@
 import json
 from dataclasses import asdict, dataclass, field
 
-from cltl.day_agent.agent import OPENING, PHOTO_QUESTION
+from cltl.day_agent.agent import OPENING, PHOTO_QUESTION, PHOTO_QUESTION_NO_DETAILS
 from cltl.day_agent.robot_agent import RobotDayAgent
 
 from tests.test_agent import ScriptedExtractor, slots
@@ -144,7 +144,7 @@ def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_o
     agent.on_photo("s", Seed("p1", "an activity in your photo", [], []))  # B's placeholder without Qwen
     agent.on_turn("s", Turn("Emma"))
     agent.on_turn("s", Turn("Amsterdam."))
-    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION.format(label="an activity in your photo")
+    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION_NO_DETAILS
     agent.on_turn("s", Turn("We built a sandcastle at 10."))
     snapshot = agent.finalize("s")
     assert snapshot.day[snapshot.photo_events["p1"]]["event_label"] == "building a sandcastle"
