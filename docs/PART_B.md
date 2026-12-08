@@ -114,11 +114,14 @@ Implement the [three Python callbacks](../part_b/contracts.py) on a class
 constructed with no arguments, then start the live bridge:
 
 ```powershell
-.\.venv\Scripts\python.exe -m part_b robot --agent agent.interviewer:DayAgent --mode live
+$env:PYTHONPATH = (Resolve-Path 'src').Path
+.\.venv\Scripts\python.exe -m part_b robot --agent cltl.day_agent.robot_agent:RobotDayAgent --mode live
 ```
 
-`agent.interviewer:DayAgent` is an example path. A can supply their own
-`module:factory` when their interviewer is ready.
+`cltl.day_agent.robot_agent:RobotDayAgent` is Part A's interviewer. It calls the
+LLM at `DAY_AGENT_LLM_URL` (default `http://localhost:8080/v1`, a llama.cpp
+server), with optional `DAY_AGENT_LLM_API_KEY` and `DAY_AGENT_LLM_MODEL`.
+`requirements-part-b.txt` includes the `openai` client it needs.
 The included `part_b.example_agent:PhotoAgent` is a runnable rehearsal
 implementation. It recognizes simple English name/time statements and corrections.
 The main team's interviewer supplies the broader dialogue policy.

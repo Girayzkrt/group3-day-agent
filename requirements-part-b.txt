@@ -6,3 +6,4 @@ pillow>=11
 numpy>=1.26,<3
 faster-whisper==1.2.1
 av>=11,<17
+openai>=1.40,<4
