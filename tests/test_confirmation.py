@@ -124,3 +124,19 @@ def test_name_correction_renames_the_person_just_mentioned_not_an_older_one():
     agent.respond("Actually, her name is Alice.")
     assert agent.day["event1"]["with_whom"] == ["Lotte"]
     assert agent.day["event2"]["with_whom"] == ["friend Alice"]
+
+
+def test_name_correction_finds_the_person_named_two_answers_back():
+    agent = DayAgent(ScriptedExtractor({
+        "Breakfast at 7 with Anna.": [slots("breakfast", start_time="07:00", with_whom=["Anna"])],
+        "At 11 we built a sandcastle with my cousin Mehmet.": [slots("building a sandcastle", "leisure",
+                                                                    start_time="11:00", with_whom=["my cousin Mehmet"])],
+        "Then we had lunch at a cafe.": [slots("lunch", where=["cafe"])],
+    }), output_folder=None)
+    agent.start()
+    for text in ("Emma", "Amsterdam.", "Breakfast at 7 with Anna.", "At 11 we built a sandcastle with my cousin Mehmet.",
+                 "Then we had lunch at a cafe."):
+        agent.respond(text)
+    assert agent.respond("Actually, his name is Murat.").startswith("Thank you, Murat it is.")
+    people = {e.event_label: e.with_whom for e in agent.timeline.events.values()}
+    assert people["breakfast"] == ["Anna"] and people["building a sandcastle"] == ["my cousin Murat"]

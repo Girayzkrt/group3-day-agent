@@ -1,7 +1,7 @@
 import json
 from dataclasses import asdict, dataclass, field
 
-from cltl.day_agent.agent import OPENING, PHOTO_QUESTION
+from cltl.day_agent.agent import OPENING, PHOTO_QUESTION, PHOTO_QUESTION_NO_DETAILS
 from cltl.day_agent.robot_agent import RobotDayAgent
 
 from tests.test_agent import ScriptedExtractor, slots
@@ -136,6 +136,47 @@ def test_two_untimed_photos_each_get_their_own_question():
     second = agent.on_turn("s", Turn("That was at 10 with Anna.")).text
     assert {first, second} == {PHOTO_QUESTION.format(label="building a sandcastle"),
                                PHOTO_QUESTION.format(label="a picnic")}
+
+
+def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_only_once():
+    agent = robot({"I woke up at 7.": [slots("waking up", "personal_care", start_time="07:00", how_long=10)],
+                   "We built a sandcastle at 10.": [slots("building a sandcastle", "activity", start_time="10:00")]})
+    agent.on_photo("s", Seed("p1", "an activity in your photo", [], []))  # B's placeholder without Qwen
+    agent.on_turn("s", Turn("Emma"))
+    agent.on_turn("s", Turn("Amsterdam."))
+    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION_NO_DETAILS
+    agent.on_turn("s", Turn("We built a sandcastle at 10."))
+    snapshot = agent.finalize("s")
+    assert snapshot.day[snapshot.photo_events["p1"]]["event_label"] == "building a sandcastle"
+
+    other = robot({"I woke up at 7.": [slots("waking up", "personal_care", start_time="07:00", how_long=10)],
+                   "Lunch at 12.": [slots("lunch", start_time="12:00", how_long=30)],
+                   "Dinner at 7 pm.": [slots("dinner", start_time="19:00", how_long=60)]})
+    other.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
+    other.on_turn("s", Turn("Emma"))
+    other.on_turn("s", Turn("Amsterdam."))
+    question = PHOTO_QUESTION.format(label="building a sandcastle")
+    assert other.on_turn("s", Turn("I woke up at 7.")).text == question
+    assert other.on_turn("s", Turn("Lunch at 12.")).text == question  # asked again once
+    assert other.on_turn("s", Turn("Dinner at 7 pm.")).text != question  # not a third time
+
+
+def test_name_correction_two_answers_later_renames_the_photo_companion_not_an_older_one():
+    # the photo event is the oldest in the timeline, so "the newest event with people" would pick Anna
+    agent = robot({
+        "I had breakfast at 7 with Anna.": [slots("breakfast", start_time="07:00", how_long=30, with_whom=["Anna"])],
+        "That was at 11, a sandcastle with my cousin Mehmet.": [slots("building a sandcastle", "leisure",
+                                                                      start_time="11:00", with_whom=["my cousin Mehmet"])],
+        "Then we had lunch at a cafe.": [slots("lunch", where=["cafe"])],
+    })
+    agent.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
+    for text in ("Emma", "Amsterdam.", "I had breakfast at 7 with Anna.",
+                 "That was at 11, a sandcastle with my cousin Mehmet.", "Then we had lunch at a cafe."):
+        agent.on_turn("s", Turn(text))
+    assert agent.on_turn("s", Turn("Actually, his name is Murat.")).text.startswith("Thank you, Murat it is.")
+    snapshot = agent.finalize("s")
+    assert snapshot.day[snapshot.photo_events["p1"]]["with_whom"] == ["my cousin Murat"]
+    assert [e["with_whom"] for k, e in snapshot.day.items() if k.startswith("event") and e["event_label"] == "breakfast"] == [["Anna"]]
 
 
 def test_finalize_gives_the_course_format_with_coreference_chains():

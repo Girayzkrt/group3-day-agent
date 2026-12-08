@@ -89,6 +89,8 @@ CONTINUE_QUESTION = "And what did you do after {label}, around {time}?"
 CONTINUE_QUESTION_NO_TIME = "And what did you do after {label}?"
 # A6: when we do not know how long X took, ask when it ended instead of guessing "+30 minutes" out loud
 CONTINUE_QUESTION_ASK_END = "When did {label} end, and what did you do after that?"
+# A name correction without a name to replace looks for the person in the previous answer, then this many earlier ones
+NAME_LOOKBACK = 2
 PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
 # The answer to the photo question only renames the photo event when it refers back to it: a photo word, one of
 # these phrases ("that was dinner"), or a word shared with the photo's label, objects or place. "I made lunch at 12"
@@ -96,6 +98,8 @@ PHOTO_WORDS = {"photo", "photos", "picture", "pictures", "pic"}
 PHOTO_REFERENCE_PHRASES = ("that was", "this was", "it was", "that is", "this is", "it is", "there", "we were")
 # A photo event (B3) without a time: ask about the photo itself, its time and the people in it
 PHOTO_QUESTION = "Tell me about your photo of {label}: when was that, and who was with you?"
+# The same for a photo without a VLM description (B's placeholder when Qwen is not configured): no label to name
+PHOTO_QUESTION_NO_DETAILS = "Tell me about the photo you showed me: what were you doing, when was that, and who was with you?"
 NAME_ACK = "Thank you, {name} it is."
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
 
@@ -281,7 +285,11 @@ def stems(label: str) -> set:
 
 
 def refers_to_photo(utterance: str, event: Event, photo: Event) -> bool:
-    """Is this answer (and the event extracted from it) about the photo? See PHOTO_REFERENCE_PHRASES."""
+    """Is this answer (and the event extracted from it) about the photo? See PHOTO_REFERENCE_PHRASES.
+    A photo without visual details (no VLM description, e.g. no Qwen key) has nothing to compare: the answer to its
+    question is taken to be about it."""
+    if not photo.what and not photo.where:
+        return True
     text = " " + " ".join(re.findall(r"[a-z']+", utterance.lower())) + " "
     if get_words(utterance) & PHOTO_WORDS or any(f" {phrase} " in text for phrase in PHOTO_REFERENCE_PHRASES):
         return True
@@ -350,7 +358,9 @@ class DayAgent:
         self.detailed_ids = set()  # events that already had their one detail question while walking
         self.detail_targets = []  # events the last question asked a detail about
         self.last_utterance = self.previous_utterance = ""  # A name correction looks back one answer
+        self.earlier_utterances = []  # and, if that answer named nobody, a few answers further (NAME_LOOKBACK)
         self.photo_target = None  # the photo event the last question was about
+        self.reasked_photos = set()  # photos whose question came back once because the answer was about else
         self.asked_end = set()  # events we asked "when did X end?" about
         self.continue_time = None  # the time offered in the last "what did you do after ...?" question
         # A4: events whose time/place the last question echoed, as (event_id, roles)
@@ -437,6 +447,8 @@ class DayAgent:
     def _on_events(self, utterance):
         name_fix = parse_name_correction(utterance)
         previous_ids = list(self.recent_ids)
+        if self.previous_utterance:
+            self.earlier_utterances = (self.earlier_utterances + [self.previous_utterance])[-NAME_LOOKBACK:]
         self.previous_utterance, self.last_utterance = self.last_utterance, utterance
         correcting = bool(self.echoed) and is_correction(utterance) and not name_fix
         # before extracting: the extractor may add the new name to the same event, which must not look like the
@@ -488,15 +500,17 @@ class DayAgent:
             return NAME_ACK.format(name=new) if changed else ""
         # the person to rename: one the user named in the previous answer (the extractor may also have touched
         # older events in that answer, e.g. "breakfast with Lotte"), else the last person of the newest event
-        said = set(re.findall(r"[A-Z][\w'-]*", self.previous_utterance))
         ids = [i for i in previous_ids if i in self.timeline.events]
         ids += [i for i in reversed(list(self.timeline.events)) if i not in ids]
-        for event_id in ids:
-            event = self.timeline.events[event_id]
-            for n in reversed(range(len(event.with_whom))):
-                if set(re.findall(r"[A-Z][\w'-]*", event.with_whom[n])) & said:
-                    event.with_whom[n] = replace_name(event.with_whom[n], None, new)
-                    return NAME_ACK.format(name=new)
+        # newest answer first: "Actually, his name is Murat" may come one or two answers after "with my cousin Mehmet"
+        for utterance in [self.previous_utterance] + self.earlier_utterances[::-1]:
+            said = set(re.findall(r"[A-Z][\w'-]*", utterance))
+            for event_id in ids:
+                event = self.timeline.events[event_id]
+                for n in reversed(range(len(event.with_whom))):
+                    if set(re.findall(r"[A-Z][\w'-]*", event.with_whom[n])) & said:
+                        event.with_whom[n] = replace_name(event.with_whom[n], None, new)
+                        return NAME_ACK.format(name=new)
         for event_id in ids:
             event = self.timeline.events[event_id]
             if event.with_whom:
@@ -618,6 +632,8 @@ class DayAgent:
             # the photo question names one photo: only its gap counts as asked, the other untimed photos stay open
             self.asked[gap_key(group[0])] = self.asked.get(gap_key(group[0]), 0) + 1
             self.photo_target = group[0].event_ids[0]
+            if not first.what and not first.where:
+                return self.ask(PHOTO_QUESTION_NO_DETAILS)
             return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"))
         for gap in group:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
@@ -626,7 +642,10 @@ class DayAgent:
         return self.ask(question_for(group, self.timeline))
 
     def unask_photo(self, event_id: str) -> None:
-        """The answer to the photo question was about something else: its no_when gap may be asked again."""
+        """The answer to the photo question was about something else: its no_when gap may be asked again, once."""
+        if event_id in self.reasked_photos:
+            return
+        self.reasked_photos.add(event_id)
         for key in [k for k in self.asked if k[0] == "no_when" and k[-1] == (event_id,)]:
             del self.asked[key]
 
