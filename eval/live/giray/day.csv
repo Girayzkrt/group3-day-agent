@@ -1,0 +1,17 @@
+start,how_long,event_type,event_label,what,where,with_what,with_whom,description,photo,photo_fills,photo_note
+08:00,30,meal,breakfast with Koala,borek|tea,kitchen|his home|Lloydkwartier|Rotterdam,,his partner Koala,had borek and tea for breakfast with his partner Koala,,,
+08:30,30,leisure,reading the news,news,office|his home|Lloydkwartier|Rotterdam,computer|web browser,,read the news on his computer,,,
+09:00,120,study,studying for an exam,exam,office|his home|Lloydkwartier|Rotterdam,book|Canvas,,studied for an exam with his book and the tutorials on Canvas,,,
+11:00,30,social,coffee break with Damla,coffee|carrot cake,coffee shop|Lloydkwartier|Rotterdam,,his friend Damla,had coffee and carrot cake with his friend Damla at a local coffee shop,giray_coffee,what|with_whom,"Two cups of coffee and a slice of carrot cake on a café table, a young woman (Damla) sitting across the table"
+11:45,60,travel,going to the university,,VU Amsterdam|Amsterdam,metro|train|OV-chipkaart,,took the metro to Rotterdam Centraal and the train to the university in Amsterdam,,,
+13:00,45,meal,lunch at the canteen,sandwich|soup,canteen|VU Amsterdam|Amsterdam,,his friend Steven|Damla,had a sandwich and soup at the university canteen with Steven and Damla,,,
+14:00,120,study,group project meeting,robot day agent,lab room|VU Amsterdam|Amsterdam,laptop|robot|whiteboard,Steven|Damla,worked on the robot day agent for their group project with Steven and Damla,,,
+16:30,60,travel,train back home,podcast,his home|Lloydkwartier|Rotterdam,train|headphones,,took the train back to Rotterdam and listened to a podcast,,,
+17:45,45,shopping,grocery shopping,vegetables|rice|chicken,supermarket|Lloydkwartier|Rotterdam,shopping bag,,bought vegetables rice and chicken at the supermarket,,,
+18:45,60,meal,cooking and eating dinner,chicken|rice|salad,kitchen|his home|Lloydkwartier|Rotterdam,,Koala,cooked and ate chicken with rice and salad with Koala,,,
+20:00,90,social,board games at Kaan's,board games,Kaan's place|Rotterdam,board game|tea|snacks,his friend Kaan|Koala,played board games at his friend Kaan's place with Kaan and Koala,giray_boardgames,with_what|with_whom,"A board game with cards on a coffee table, cups of tea and bowls of popcorn and snacks, two people (Kaan and Koala) playing"
+22:00,30,travel,walk home along the river,,Maas riverside|Lloydkwartier|Rotterdam,jacket|phone,Koala,walked home along the Maas with Koala,giray_walk,where|with_whom,"A riverside path along the Maas at night with the lit-up Erasmus Bridge in the background, a person (Koala) in a long coat and a beanie walking ahead"
+23:00,30,leisure,reading before sleep,novel,bedroom|his home|Lloydkwartier|Rotterdam,,,read a novel in bed before going to sleep,,,
+16:00,20,travel,walking to the station,,Amsterdam Zuid station|Amsterdam,backpack,Steven,walked to Amsterdam Zuid station with Steven after the meeting,,,
+21:30,15,household,cleaning up at Kaan's,cups|plates,Kaan's place|Rotterdam,,Kaan|Koala,helped Kaan clean up the cups and plates after the games,,,
+22:35,15,communication,messaging the project group,group project,living room|his home|Lloydkwartier|Rotterdam,phone,Damla|Steven,sent Damla and Steven a message about the group project,,,

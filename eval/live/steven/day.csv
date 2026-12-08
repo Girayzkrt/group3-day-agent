@@ -1,14 +1,17 @@
 start,how_long,event_type,event_label,what,where,with_what,with_whom,description,photo,photo_fills,photo_note
 12:00,10,personal_care,getting up,,bedroom|his home|Amsterdam,,,slept through the morning and got up around noon,,,
-12:10,30,household,making lunch,pasta|tomato sauce,kitchen|his home|Amsterdam,pan|pot,,cooked pasta with tomato sauce for lunch,steven_lunch,what|with_what,"A pot of pasta and a pan of tomato sauce on a kitchen stove, ingredients on the counter, nobody in the picture"
+12:10,30,household,making lunch,pasta|bolognese sauce,kitchen|his home|Amsterdam,pan|pot,,cooked pasta with bolognese sauce for lunch,steven_lunch,what|with_what,"A pot of penne and a pan of bolognese sauce with a wooden spoon on a kitchen stove, tomatoes, garlic and a bag of pasta on the counter, nobody in the picture"
 12:40,20,meal,eating lunch,pasta,living room|his home|Amsterdam,,,ate the pasta he made before leaving for class,,,
 13:15,30,travel,going to campus,,campus|VU Amsterdam|Amsterdam,bike,,cycled to the VU campus for his afternoon class,,,
 14:00,90,study,afternoon class,lecture,classroom|VU Amsterdam|Amsterdam,laptop,"Damla, his classmate|Giray, his classmate|the other students, from his class",attended his afternoon class with his classmates Damla and Giray,,,
-15:45,60,study,group project meeting,group project,study room|VU Amsterdam|Amsterdam,laptops|coffee,Damla|Giray,met with his classmates Damla and Giray after class to work on their group project,steven_meeting,with_what|with_whom,"A table in a study room with three laptops and cups of coffee, two students (Damla and Giray) sitting at it"
-18:00,30,travel,going home,,his home|Amsterdam,bike,,cycled home from campus,,,
+15:45,60,study,group project meeting,group project,study room|VU Amsterdam|Amsterdam,laptops|coffee,Damla|Giray,met with his classmates Damla and Giray after class to work on their group project,steven_meeting,with_what|with_whom,"A table in a university study hall with three laptops and two paper cups of coffee, two students (Damla and Giray) sitting behind the laptops"
+18:00,30,travel,going home,,his home|Amsterdam,bike,,cycled home from the post office,,,
 18:40,35,household,making dinner,chicken|rice|vegetables,kitchen|his home|Amsterdam,wok,,cooked chicken with rice and vegetables in a wok,,,
 19:15,25,meal,eating dinner,chicken|rice|vegetables,living room|his home|Amsterdam,,,sat down and had the dinner he made,,,
-19:40,10,household,loading the dishwasher,dirty dishes,kitchen|his home|Amsterdam,dishwasher,,put the dirty dishes in the dishwasher after dinner,steven_dishwasher,what|with_what,"An open dishwasher with dirty plates and a wok in a kitchen, nobody in the picture"
+19:40,10,household,loading the dishwasher,dirty dishes,kitchen|his home|Amsterdam,dishwasher,,put the dirty dishes in the dishwasher after dinner,steven_dishwasher,what|with_what,"An open dishwasher with dirty plates, glasses and a wok in a small kitchen, nobody in the picture"
 20:00,120,leisure,playing GTA 6,GTA 6,living room|his home|Amsterdam,game console|controller,,played GTA 6 on his game console,,,
 22:40,15,personal_care,taking a shower,,bathroom|his home|Amsterdam,,,took a shower before bed,,,
 23:00,10,personal_care,going to bed,,bedroom|his home|Amsterdam,,,went to bed and fell asleep,,,
+15:30,15,meal,coffee at the campus café,coffee,campus café|VU Amsterdam|Amsterdam,,,bought a coffee at the campus café between his class and the meeting,,,
+17:00,20,travel,cycling to the post office,package,post office|Amsterdam,bike,,cycled from campus to the post office to pick up a package,,,
+22:05,20,travel,cycling to the night shop,snacks,night shop|Amsterdam,bike,,cycled to the night shop around the corner to buy snacks,,,
