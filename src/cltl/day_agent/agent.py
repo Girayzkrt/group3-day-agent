@@ -16,6 +16,7 @@ Placeholders for later tasks: question wording (A3, gaps.question_for), confirma
 `confidence` argument is stored but not used yet), the stopping rule (A5), photos opening the talk (B4).
 """
 
+import dataclasses
 import json
 import os
 import re
@@ -275,6 +276,36 @@ def stems(label: str) -> set:
     return {re.sub(r"(ing|s)$", "", word) if len(word) > 5 else word for word in get_words(label)}
 
 
+NOT_STATE = {"extractor", "max_answers", "max_events", "output_folder", "ask_home", "timeline"}
+
+
+def _encode(value):
+    """JSON-compatible form of a DayAgent attribute: sets, tuples and dicts (gap_key has tuple keys) are tagged."""
+    if isinstance(value, (set, frozenset)):
+        return {"set": [_encode(item) for item in value]}
+    if isinstance(value, tuple):
+        return {"tuple": [_encode(item) for item in value]}
+    if isinstance(value, list):
+        return [_encode(item) for item in value]
+    if isinstance(value, dict):
+        return {"pairs": [[_encode(key), _encode(item)] for key, item in value.items()]}
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TypeError(f"Cannot save a {type(value).__name__} in the agent state")
+
+
+def _decode(value):
+    if isinstance(value, list):
+        return [_decode(item) for item in value]
+    if isinstance(value, dict):
+        if "set" in value:
+            return {_decode(item) for item in value["set"]}
+        if "tuple" in value:
+            return tuple(_decode(item) for item in value["tuple"])
+        return {_decode(key): _decode(item) for key, item in value["pairs"]}
+    return value
+
+
 def gap_key(gap):
     """Identifies a gap across turns, to count how often it was asked."""
     if gap.kind == "empty_stretch":
@@ -314,6 +345,22 @@ class DayAgent:
         self.carried_added = 0
         self.last_confidence = None
         self.path = None
+
+    # ---- saving and restoring (the robot bridge restarts without calling the LLM again)
+
+    def to_state(self) -> dict:
+        """The conversation state as a JSON-compatible value: the timeline plus every dialogue attribute.
+        The extractor and the settings given to __init__ are not part of it."""
+        fields = {name: _encode(value) for name, value in vars(self).items() if name not in NOT_STATE}
+        return {"fields": fields, "next_id": self.timeline._next_id,
+                "events": {event_id: dataclasses.asdict(event) for event_id, event in self.timeline.events.items()}}
+
+    def load_state(self, state: dict):
+        """Undo to_state on a fresh agent (made with the same settings)."""
+        for name, value in state["fields"].items():
+            setattr(self, name, _decode(value))
+        self.timeline.events = {event_id: Event(**data) for event_id, data in state["events"].items()}
+        self.timeline._next_id = state["next_id"]
 
     # ---- the simulated-user interface
 
