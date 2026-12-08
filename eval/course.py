@@ -18,8 +18,8 @@ EXAMPLE_DAYS = os.path.join(REPO_ROOT, "tests", "fixtures", "example_days")
 # The LLM server: --url on the command line, or this variable (the same one the robot agent reads)
 LLM_URL_ENV = "DAY_AGENT_LLM_URL"
 LLM_TOKEN_ENV = "DAY_AGENT_LLM_TOKEN"
-# Same default as the agent (robot_agent.py) and Lecture 5: llama-server with Qwen2.5-7B-Instruct Q4_K_M on 8080
-DEFAULT_LLM_URL = "http://localhost:8080/v1"
+# Local llama-server of the cltl-custom-llm / cltl-custom-vlm templates (Qwen3-VL-8B)
+DEFAULT_LLM_URL = "http://localhost:9009/v1"
 
 
 def load():
