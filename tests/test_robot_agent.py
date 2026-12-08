@@ -177,3 +177,20 @@ def test_name_correction_two_answers_later_renames_the_photo_companion_not_an_ol
     snapshot = agent.finalize("s")
     assert snapshot.day[snapshot.photo_events["p1"]]["with_whom"] == ["my cousin Murat"]
     assert [e["with_whom"] for k, e in snapshot.day.items() if k.startswith("event") and e["event_label"] == "breakfast"] == [["Anna"]]
+
+
+def test_finalize_gives_the_course_format_with_coreference_chains():
+    from cltl.day_agent.output import validate_day
+    agent = robot({"That was dinner at 7 pm with Lotte.": [slots("pasta dinner", "meal", start_time="19:00",
+                                                                 how_long=60, with_whom=["Lotte"])]})
+    agent.on_photo("s", Seed("p1", "sharing a meal", ["plates"], ["dining room"]))
+    agent.on_turn("s", Turn("Emma"))
+    agent.on_turn("s", Turn("Amsterdam, the Netherlands."))
+    agent.on_turn("s", Turn("That was dinner at 7 pm with Lotte."))
+    snapshot = agent.finalize("s")
+    assert validate_day(snapshot.day) == []
+    chains = {chain["name"]: chain for chain in snapshot.day["coreference_chains"]}
+    assert set(chains) == {"Emma", "Lotte"}
+    dinner = next(key for key, event in snapshot.day.items() if key.startswith("event") and event["with_whom"])
+    assert chains["Lotte"]["mentions"] == [{"event": dinner, "field": "with_whom", "mention": "Lotte"}]
+    assert snapshot.photo_events["p1"] in snapshot.day  # the keys still match the photo map

@@ -236,7 +236,3 @@ runs/
 photo-probe-results/
 local-media/
 *.wav
-*.jpg
-*.jpeg
-*.webp
-*.png

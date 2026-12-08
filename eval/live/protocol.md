@@ -1,0 +1,74 @@
+# Live test protocol: robot session
+
+Each team member tells the Leolani robot about one day: their own day, with some details invented
+to fill the gaps. That day is written down **before** the session as the GOLD the run is scored against.
+The session steps follow B's operator checklist in `docs/PART_B.md` (branch `part-b-robot`).
+
+## What we measure
+
+- **Task effectiveness:** each exported `day.json` against the person's `gold.json` with the course scorer
+  (events, roles, role fillers), plus BLANC on the coreference chains, FN/FP per role and knowledge per turn.
+- **Efficiency:** turns, duration, corrections and repeats (B's `turns.json` and the notes sheet).
+- **User judgement:** six 1–5 questions per run, answered right after the run.
+
+Use the labels `rehearsal`, `simulated` and `live` consistently in the run log, slides and report.
+
+## Files (`eval/live/`)
+
+```
+eval/live/
+├── protocol.md        this file
+├── notes_sheet.md     print one per run
+├── runs.csv           run log, filled in during the session
+└── <name>/            one folder per person (damla/, giray/, steven/)
+    ├── persona.json   name, job, home       ┐ from their description
+    ├── day.csv        one row per event     ┘ (the ground truth)
+    ├── gold.json      GOLD day              ┐ python eval/make_gold.py
+    ├── sheet.md       sheet + photo list    ┘
+    └── photos/        the 3 photos
+```
+
+## Roles
+
+- **Operator (B):** runs the stack, starts a fresh scenario per run, uploads the photos, exports the run.
+  During B's own run someone else operates.
+- **Tester:** the person whose day it is, by voice.
+- **Note-taker (C):** notes sheet and run log, keeps time.
+
+## Before the session
+
+1. **Day.** Each person describes their day (times, places, people, objects); C turns it into `<name>/persona.json` and `<name>/day.csv`
+   and runs `python eval/make_gold.py` and `pytest`.
+2. **Photos.** Make the 3 photos listed in `<name>/sheet.md` and save them in `<name>/photos/`. If a photo shows
+   something else than its note, change `photo_note` and the photo's roles in `day.csv` and run `make_gold.py` again.
+3. **Freeze.** After the photos, `day.csv` and `gold.json` are not changed again.
+4. **Print** each person's `sheet.md` and one notes sheet per run.
+5. **Stack.** `CLTL_TENANT=group3` everywhere (ChatUI, backend, B's bridge). The agent's LLM server is running with
+   the same model as the simulated runs. Eliza is silenced, so only our agent answers on `cltl.topic.text_out`.
+6. **Rehearsal.** One short run end to end, including the export. Log it in `runs.csv` as `rehearsal`; not scored.
+7. **Consent.** Everyone agrees that their voice is recorded in EMISSOR and used in the reports and the hand-in.
+
+## Each run (about 20 minutes)
+
+1. The tester reads their sheet, then keeps it in front of them.
+2. The operator starts a **fresh scenario** and reads out its ID; the note-taker writes it in `runs.csv`.
+3. The operator does the platform greeting and uploads the 3 photos, earliest event first.
+4. The tester talks to the robot: tell the day in your own words, answer what is asked with at most one extra
+   detail, correct a mistake once, don't read the sheet aloud, say "that's all" at the end.
+5. The note-taker marks incidents on the notes sheet: misheard words, wrong facts, repeated questions,
+   corrections, delays over 5 seconds, crashes.
+6. **Stop** when the robot ends the conversation (after 15 answers, `robot_agent.LIVE_MAX_ANSWERS`, about
+   10 minutes). If it has not ended after 20 minutes, the tester says "that's all".
+7. The tester answers the six questions on the notes sheet.
+8. The operator exports the run (`python -m part_b export <scenario id> ...`, see `docs/PART_B.md`) and checks that
+   the manifest, `day.json` and the media open. The note-taker writes the end time and "exported: yes".
+
+**If something breaks:** note the turn, export what is there, start a new scenario and continue where the
+tester was. Log it as a new row with `restart of <run id>`. Both rows are scored.
+
+## After the session
+
+1. Copy each exported `runs/<scenario id>/` to `output/live/<scenario id>/`.
+2. Commit `runs.csv` and type the notes sheets into `eval/live/notes/<run id>.md`.
+3. Score with `eval/score_live.py`: course scorer against `<name>/gold.json`, BLANC, FN/FP per role, knowledge
+   per turn, error analysis.

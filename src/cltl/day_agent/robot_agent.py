@@ -15,6 +15,7 @@ import os
 from dataclasses import dataclass, field
 
 from cltl.day_agent.agent import DayAgent, LLMExtractor
+from cltl.day_agent.output import to_course_day
 from cltl.day_agent.timeline import Event
 
 # The course's llama.cpp server (README of cltl/ma-communicative-robots); override with this environment variable
@@ -26,6 +27,8 @@ LLM_MODEL_ENV = "DAY_AGENT_LLM_MODEL"
 # A spoken answer takes much longer than a typed one: about 15 answers (name and home included) keep a live
 # conversation near 10 minutes. The simulated runs use agent.MAX_ANSWERS (25)
 LIVE_MAX_ANSWERS = 15
+# The agent's name for the user until they say their name; not a narrator for the coreference chains
+UNKNOWN_NAME = "the user"
 # B's levels -> the confidence the agent understands; "unknown" means B could not score the transcript
 CONFIDENCE_LEVELS = {"low", "medium", "high", "very_high"}
 
@@ -112,8 +115,10 @@ class RobotDayAgent:
     def finalize(self, session_id):
         agent = self.session(session_id)
         order = {event_id: f"event{n}" for n, (event_id, _) in enumerate(agent.timeline.sorted_events(), start=1)}
-        day = dict(agent.day)
-        day.setdefault("coreference_chains", [])  # filled by C (coref.py)
+        # C's course format with coreference_chains (output.py, coref.py). renumber=False: the keys stay in the
+        # timeline order of `order`, which photo_events refers to
+        narrator = "" if agent.name == UNKNOWN_NAME else agent.name
+        day = to_course_day(agent.day, narrator=narrator, home=agent.home, renumber=False)
         photo_events = {photo_id: order[event_id] for photo_id, event_id in self.photo_ids[session_id].items()
                         if event_id in order}
         return DaySnapshot(day, photo_events, {})
