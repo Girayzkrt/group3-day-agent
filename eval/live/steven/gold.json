@@ -32,7 +32,7 @@
       "Steven"
     ],
     "what": "<PHOTO>",
-    "description": "cooked pasta with tomato sauce for lunch",
+    "description": "cooked pasta with bolognese sauce for lunch",
     "human_turn": [],
     "where": [
       "kitchen",
@@ -53,7 +53,7 @@
     "with_whom": [],
     "photo": {
       "file": "photos/steven_lunch.jpg",
-      "note": "A pot of pasta and a pan of tomato sauce on a kitchen stove, ingredients on the counter, nobody in the picture",
+      "note": "A pot of penne and a pan of bolognese sauce with a wooden spoon on a kitchen stove, tomatoes, garlic and a bag of pasta on the counter, nobody in the picture",
       "fills": [
         "what",
         "with_what"
@@ -61,7 +61,7 @@
       "gold": {
         "what": [
           "pasta",
-          "tomato sauce"
+          "bolognese sauce"
         ],
         "with_what": [
           "pan",
@@ -163,6 +163,35 @@
     ]
   },
   "event6": {
+    "event_type": "meal",
+    "event_label": "coffee at the campus café",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "coffee"
+    ],
+    "description": "bought a coffee at the campus café between his class and the meeting",
+    "human_turn": [],
+    "where": [
+      "campus café",
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "15:30",
+      "half past three",
+      "3 o'clock",
+      "late in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 15,
+    "with_what": [],
+    "with_whom": []
+  },
+  "event7": {
     "event_type": "study",
     "event_label": "group project meeting",
     "who": [
@@ -192,7 +221,7 @@
     "with_whom": "<PHOTO>",
     "photo": {
       "file": "photos/steven_meeting.jpg",
-      "note": "A table in a study room with three laptops and cups of coffee, two students (Damla and Giray) sitting at it",
+      "note": "A table in a university study hall with three laptops and two paper cups of coffee, two students (Damla and Giray) sitting behind the laptops",
       "fills": [
         "with_what",
         "with_whom"
@@ -209,14 +238,43 @@
       }
     }
   },
-  "event7": {
+  "event8": {
+    "event_type": "travel",
+    "event_label": "cycling to the post office",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "package"
+    ],
+    "description": "cycled from campus to the post office to pick up a package",
+    "human_turn": [],
+    "where": [
+      "post office",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "17:00",
+      "5 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 20,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event9": {
     "event_type": "travel",
     "event_label": "going home",
     "who": [
       "Steven"
     ],
     "what": [],
-    "description": "cycled home from campus",
+    "description": "cycled home from the post office",
     "human_turn": [],
     "where": [
       "his home",
@@ -236,7 +294,7 @@
     ],
     "with_whom": []
   },
-  "event8": {
+  "event10": {
     "event_type": "household",
     "event_label": "making dinner",
     "who": [
@@ -269,7 +327,7 @@
     ],
     "with_whom": []
   },
-  "event9": {
+  "event11": {
     "event_type": "meal",
     "event_label": "eating dinner",
     "who": [
@@ -300,7 +358,7 @@
     "with_what": [],
     "with_whom": []
   },
-  "event10": {
+  "event12": {
     "event_type": "household",
     "event_label": "loading the dishwasher",
     "who": [
@@ -328,7 +386,7 @@
     "with_whom": [],
     "photo": {
       "file": "photos/steven_dishwasher.jpg",
-      "note": "An open dishwasher with dirty plates and a wok in a kitchen, nobody in the picture",
+      "note": "An open dishwasher with dirty plates, glasses and a wok in a small kitchen, nobody in the picture",
       "fills": [
         "what",
         "with_what"
@@ -343,7 +401,7 @@
       }
     }
   },
-  "event11": {
+  "event13": {
     "event_type": "leisure",
     "event_label": "playing GTA 6",
     "who": [
@@ -374,7 +432,37 @@
     ],
     "with_whom": []
   },
-  "event12": {
+  "event14": {
+    "event_type": "travel",
+    "event_label": "cycling to the night shop",
+    "who": [
+      "Steven"
+    ],
+    "what": [
+      "snacks"
+    ],
+    "description": "cycled to the night shop around the corner to buy snacks",
+    "human_turn": [],
+    "where": [
+      "night shop",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "22:05",
+      "five past ten",
+      "10 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 20,
+    "with_what": [
+      "bike"
+    ],
+    "with_whom": []
+  },
+  "event15": {
     "event_type": "personal_care",
     "event_label": "taking a shower",
     "who": [
@@ -401,7 +489,7 @@
     "with_what": [],
     "with_whom": []
   },
-  "event13": {
+  "event16": {
     "event_type": "personal_care",
     "event_label": "going to bed",
     "who": [
@@ -498,6 +586,21 @@
           "event": "event13",
           "field": "who",
           "mention": "Steven"
+        },
+        {
+          "event": "event14",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event15",
+          "field": "who",
+          "mention": "Steven"
+        },
+        {
+          "event": "event16",
+          "field": "who",
+          "mention": "Steven"
         }
       ]
     },
@@ -513,7 +616,7 @@
           "mention": "Damla, his classmate"
         },
         {
-          "event": "event6",
+          "event": "event7",
           "field": "photo.gold.with_whom",
           "mention": "Damla"
         }
@@ -531,7 +634,7 @@
           "mention": "Giray, his classmate"
         },
         {
-          "event": "event6",
+          "event": "event7",
           "field": "photo.gold.with_whom",
           "mention": "Giray"
         }

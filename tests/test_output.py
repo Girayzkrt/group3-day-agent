@@ -229,7 +229,7 @@ def test_persona_gold_is_valid(folder):
     assert validate_day(day) == []
     events = [value for key, value in day.items() if key.startswith("event")]
     assert 12 <= len(events) <= 20
-    assert all(value["where"][-1] == "Europe" for value in events)
+    assert all(make_gold.values_of(value, "where")[-1] == "Europe" for value in events)  # photo gold included
     photos = [value for value in events if "photo" in value]
     assert len(photos) == 3
     for photo_event in photos:

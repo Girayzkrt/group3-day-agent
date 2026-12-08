@@ -1,0 +1,749 @@
+{
+  "event1": {
+    "event_type": "meal",
+    "event_label": "breakfast with Koala",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "borek",
+      "tea"
+    ],
+    "description": "had borek and tea for breakfast with his partner Koala",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "08:00",
+      "8 o'clock",
+      "early in the morning",
+      "morning"
+    ],
+    "how_long": 30,
+    "with_what": [],
+    "with_whom": [
+      "his partner Koala"
+    ]
+  },
+  "event2": {
+    "event_type": "leisure",
+    "event_label": "reading the news",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "news"
+    ],
+    "description": "read the news on his computer",
+    "human_turn": [],
+    "where": [
+      "office",
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "08:30",
+      "half past eight",
+      "8 o'clock",
+      "early in the morning",
+      "morning"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "computer",
+      "web browser"
+    ],
+    "with_whom": []
+  },
+  "event3": {
+    "event_type": "study",
+    "event_label": "studying for an exam",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "exam"
+    ],
+    "description": "studied for an exam with his book and the tutorials on Canvas",
+    "human_turn": [],
+    "where": [
+      "office",
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "09:00",
+      "9 o'clock",
+      "in the morning",
+      "morning"
+    ],
+    "how_long": 120,
+    "with_what": [
+      "book",
+      "Canvas"
+    ],
+    "with_whom": []
+  },
+  "event4": {
+    "event_type": "social",
+    "event_label": "coffee break with Damla",
+    "who": [
+      "Giray"
+    ],
+    "what": "<PHOTO>",
+    "description": "had coffee and carrot cake with his friend Damla at a local coffee shop",
+    "human_turn": [],
+    "where": [
+      "coffee shop",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "11:00",
+      "11 o'clock",
+      "late in the morning",
+      "morning"
+    ],
+    "how_long": 30,
+    "with_what": [],
+    "with_whom": "<PHOTO>",
+    "photo": {
+      "file": "photos/giray_coffee.jpg",
+      "note": "Two cups of coffee and a slice of carrot cake on a café table, a young woman (Damla) sitting across the table",
+      "fills": [
+        "what",
+        "with_whom"
+      ],
+      "gold": {
+        "what": [
+          "coffee",
+          "carrot cake"
+        ],
+        "with_whom": [
+          "his friend Damla"
+        ]
+      }
+    }
+  },
+  "event5": {
+    "event_type": "travel",
+    "event_label": "going to the university",
+    "who": [
+      "Giray"
+    ],
+    "what": [],
+    "description": "took the metro to Rotterdam Centraal and the train to the university in Amsterdam",
+    "human_turn": [],
+    "where": [
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "11:45",
+      "quarter to twelve",
+      "12 o'clock",
+      "late in the morning",
+      "morning"
+    ],
+    "how_long": 60,
+    "with_what": [
+      "metro",
+      "train",
+      "OV-chipkaart"
+    ],
+    "with_whom": []
+  },
+  "event6": {
+    "event_type": "meal",
+    "event_label": "lunch at the canteen",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "sandwich",
+      "soup"
+    ],
+    "description": "had a sandwich and soup at the university canteen with Steven and Damla",
+    "human_turn": [],
+    "where": [
+      "canteen",
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "13:00",
+      "1 o'clock",
+      "early in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 45,
+    "with_what": [],
+    "with_whom": [
+      "his friend Steven",
+      "Damla"
+    ]
+  },
+  "event7": {
+    "event_type": "study",
+    "event_label": "group project meeting",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "robot day agent"
+    ],
+    "description": "worked on the robot day agent for their group project with Steven and Damla",
+    "human_turn": [],
+    "where": [
+      "lab room",
+      "VU Amsterdam",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "14:00",
+      "2 o'clock",
+      "early in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 120,
+    "with_what": [
+      "laptop",
+      "robot",
+      "whiteboard"
+    ],
+    "with_whom": [
+      "Steven",
+      "Damla"
+    ]
+  },
+  "event8": {
+    "event_type": "travel",
+    "event_label": "walking to the station",
+    "who": [
+      "Giray"
+    ],
+    "what": [],
+    "description": "walked to Amsterdam Zuid station with Steven after the meeting",
+    "human_turn": [],
+    "where": [
+      "Amsterdam Zuid station",
+      "Amsterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "16:00",
+      "4 o'clock",
+      "late in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 20,
+    "with_what": [
+      "backpack"
+    ],
+    "with_whom": [
+      "Steven"
+    ]
+  },
+  "event9": {
+    "event_type": "travel",
+    "event_label": "train back home",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "podcast"
+    ],
+    "description": "took the train back to Rotterdam and listened to a podcast",
+    "human_turn": [],
+    "where": [
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "16:30",
+      "half past four",
+      "4 o'clock",
+      "late in the afternoon",
+      "afternoon"
+    ],
+    "how_long": 60,
+    "with_what": [
+      "train",
+      "headphones"
+    ],
+    "with_whom": []
+  },
+  "event10": {
+    "event_type": "shopping",
+    "event_label": "grocery shopping",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "vegetables",
+      "rice",
+      "chicken"
+    ],
+    "description": "bought vegetables rice and chicken at the supermarket",
+    "human_turn": [],
+    "where": [
+      "supermarket",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "17:45",
+      "quarter to six",
+      "6 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 45,
+    "with_what": [
+      "shopping bag"
+    ],
+    "with_whom": []
+  },
+  "event11": {
+    "event_type": "meal",
+    "event_label": "cooking and eating dinner",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "chicken",
+      "rice",
+      "salad"
+    ],
+    "description": "cooked and ate chicken with rice and salad with Koala",
+    "human_turn": [],
+    "where": [
+      "kitchen",
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "18:45",
+      "quarter to seven",
+      "7 o'clock",
+      "early in the evening",
+      "evening"
+    ],
+    "how_long": 60,
+    "with_what": [],
+    "with_whom": [
+      "Koala"
+    ]
+  },
+  "event12": {
+    "event_type": "social",
+    "event_label": "board games at Kaan's",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "board games"
+    ],
+    "description": "played board games at his friend Kaan's place with Kaan and Koala",
+    "human_turn": [],
+    "where": [
+      "Kaan's place",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "20:00",
+      "8 o'clock",
+      "in the evening",
+      "evening"
+    ],
+    "how_long": 90,
+    "with_what": "<PHOTO>",
+    "with_whom": "<PHOTO>",
+    "photo": {
+      "file": "photos/giray_boardgames.jpg",
+      "note": "A board game with cards on a coffee table, cups of tea and bowls of popcorn and snacks, two people (Kaan and Koala) playing",
+      "fills": [
+        "with_what",
+        "with_whom"
+      ],
+      "gold": {
+        "with_what": [
+          "board game",
+          "tea",
+          "snacks"
+        ],
+        "with_whom": [
+          "his friend Kaan",
+          "Koala"
+        ]
+      }
+    }
+  },
+  "event13": {
+    "event_type": "household",
+    "event_label": "cleaning up at Kaan's",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "cups",
+      "plates"
+    ],
+    "description": "helped Kaan clean up the cups and plates after the games",
+    "human_turn": [],
+    "where": [
+      "Kaan's place",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "21:30",
+      "half past nine",
+      "9 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 15,
+    "with_what": [],
+    "with_whom": [
+      "Kaan",
+      "Koala"
+    ]
+  },
+  "event14": {
+    "event_type": "travel",
+    "event_label": "walk home along the river",
+    "who": [
+      "Giray"
+    ],
+    "what": [],
+    "description": "walked home along the Maas with Koala",
+    "human_turn": [],
+    "where": "<PHOTO>",
+    "when": [
+      "22:00",
+      "10 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [
+      "jacket",
+      "phone"
+    ],
+    "with_whom": "<PHOTO>",
+    "photo": {
+      "file": "photos/giray_walk.jpg",
+      "note": "A riverside path along the Maas at night with the lit-up Erasmus Bridge in the background, a person (Koala) in a long coat and a beanie walking ahead",
+      "fills": [
+        "where",
+        "with_whom"
+      ],
+      "gold": {
+        "where": [
+          "Maas riverside",
+          "Lloydkwartier",
+          "Rotterdam",
+          "Netherlands",
+          "Europe"
+        ],
+        "with_whom": [
+          "Koala"
+        ]
+      }
+    }
+  },
+  "event15": {
+    "event_type": "communication",
+    "event_label": "messaging the project group",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "group project"
+    ],
+    "description": "sent Damla and Steven a message about the group project",
+    "human_turn": [],
+    "where": [
+      "living room",
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "22:35",
+      "twenty-five to eleven",
+      "11 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 15,
+    "with_what": [
+      "phone"
+    ],
+    "with_whom": [
+      "Damla",
+      "Steven"
+    ]
+  },
+  "event16": {
+    "event_type": "leisure",
+    "event_label": "reading before sleep",
+    "who": [
+      "Giray"
+    ],
+    "what": [
+      "novel"
+    ],
+    "description": "read a novel in bed before going to sleep",
+    "human_turn": [],
+    "where": [
+      "bedroom",
+      "his home",
+      "Lloydkwartier",
+      "Rotterdam",
+      "Netherlands",
+      "Europe"
+    ],
+    "when": [
+      "23:00",
+      "11 o'clock",
+      "late in the evening",
+      "evening"
+    ],
+    "how_long": 30,
+    "with_what": [],
+    "with_whom": []
+  },
+  "coreference_chains": [
+    {
+      "entity_id": "giray",
+      "name": "Giray",
+      "type": "person",
+      "description": "the narrator",
+      "mentions": [
+        {
+          "event": "event1",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event2",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event3",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event4",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event5",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event6",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event7",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event8",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event9",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event10",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event11",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event12",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event13",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event14",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event15",
+          "field": "who",
+          "mention": "Giray"
+        },
+        {
+          "event": "event16",
+          "field": "who",
+          "mention": "Giray"
+        }
+      ]
+    },
+    {
+      "entity_id": "koala",
+      "name": "Koala",
+      "type": "person",
+      "description": "Giray's partner",
+      "mentions": [
+        {
+          "event": "event1",
+          "field": "with_whom",
+          "mention": "his partner Koala"
+        },
+        {
+          "event": "event11",
+          "field": "with_whom",
+          "mention": "Koala"
+        },
+        {
+          "event": "event12",
+          "field": "photo.gold.with_whom",
+          "mention": "Koala"
+        },
+        {
+          "event": "event13",
+          "field": "with_whom",
+          "mention": "Koala"
+        },
+        {
+          "event": "event14",
+          "field": "photo.gold.with_whom",
+          "mention": "Koala"
+        }
+      ]
+    },
+    {
+      "entity_id": "damla",
+      "name": "Damla",
+      "type": "person",
+      "description": "Giray's friend",
+      "mentions": [
+        {
+          "event": "event4",
+          "field": "photo.gold.with_whom",
+          "mention": "his friend Damla"
+        },
+        {
+          "event": "event6",
+          "field": "with_whom",
+          "mention": "Damla"
+        },
+        {
+          "event": "event7",
+          "field": "with_whom",
+          "mention": "Damla"
+        },
+        {
+          "event": "event15",
+          "field": "with_whom",
+          "mention": "Damla"
+        }
+      ]
+    },
+    {
+      "entity_id": "steven",
+      "name": "Steven",
+      "type": "person",
+      "description": "Giray's friend",
+      "mentions": [
+        {
+          "event": "event6",
+          "field": "with_whom",
+          "mention": "his friend Steven"
+        },
+        {
+          "event": "event7",
+          "field": "with_whom",
+          "mention": "Steven"
+        },
+        {
+          "event": "event8",
+          "field": "with_whom",
+          "mention": "Steven"
+        },
+        {
+          "event": "event15",
+          "field": "with_whom",
+          "mention": "Steven"
+        }
+      ]
+    },
+    {
+      "entity_id": "kaan",
+      "name": "Kaan",
+      "type": "person",
+      "description": "Giray's friend",
+      "mentions": [
+        {
+          "event": "event12",
+          "field": "photo.gold.with_whom",
+          "mention": "his friend Kaan"
+        },
+        {
+          "event": "event13",
+          "field": "with_whom",
+          "mention": "Kaan"
+        }
+      ]
+    }
+  ]
+}
