@@ -123,6 +123,22 @@ PART_QUESTIONS = [("morning", "Tell me about your morning: when did you get up, 
 # still missing for it, e.g. the VLM's question about a person in the photo, or a missing role of its type
 PHOTO_FOLLOW_UP = True
 PHOTO_RECOGNISED = "That matches your photo of {label}!"
+# The answer to a photo question can name several activities: the photo goes to the one that shares the most words
+# with it, plus this bonus for an activity with people when the photo shows a person (the VLM asked about one)
+PHOTO_PERSON_BONUS = 2
+# An answer that is only a greeting or a filler is not a name: ask the name again
+NOT_A_NAME = {"hi", "hello", "hey", "hallo", "yes", "yeah", "yep", "ok", "okay", "sure", "good", "morning",
+              "afternoon", "evening", "thanks", "thank", "you", "fine"}
+NAME_AGAIN = "Sorry, I did not get that. What is your name?"
+# Ways of going somewhere that are not objects
+NOT_OBJECTS = {"foot", "on foot", "by foot", "walking", "a walk"}
+# An object that starts like a place is a place
+PLACE_PHRASE = re.compile(r"^(?:at|in|inside|near) (?:the )?", re.IGNORECASE)
+# An "event" whose label only names people is not an activity: it is dropped, so no questions are asked about it
+PERSON_WORDS = {"my", "her", "his", "their", "our", "the", "a", "and", "with", "sister", "brother", "mother", "mom",
+                "mum", "father", "dad", "parents", "friend", "friends", "girlfriend", "boyfriend", "partner",
+                "husband", "wife", "colleague", "colleagues", "roommate", "cousin", "aunt", "uncle", "grandma",
+                "grandpa", "son", "daughter", "family", "best"}
 # The home answer corrects the name the agent repeated ("Nice to meet you, Domlo" - "My name is Damla")
 NAME_FIX_HOME_QUESTION = "Sorry, {name}! Where do you live? The town and the country are enough."
 HOME_IN_ANSWER = re.compile(r"\b(?:i\s+live|living|i'm\s+from|i\s+am\s+from|from)\s+(?:in\s+)?(.+)", re.IGNORECASE)
@@ -296,6 +312,11 @@ def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES
     lists = {slot: [str(value) for value in (slots.get(slot) or [])] for slot in LIST_SLOTS}
     not_others = NOT_OTHERS | {name.lower()}
     lists["with_whom"] = [person for person in lists["with_whom"] if person.lower() not in not_others]
+    # a place the LLM put among the objects ("at <place>") belongs in where
+    places = [item for item in lists["with_what"] if PLACE_PHRASE.match(item)]
+    lists["with_what"] = [item for item in lists["with_what"] if item not in places and item.lower() not in NOT_OBJECTS]
+    moved = [PLACE_PHRASE.sub("", item) for item in places]
+    lists["where"] = [place for place in moved if place not in lists["where"]] + lists["where"]  # most specific first
     event_type = slots.get("event_type")
     return Event(event_type=event_type if event_type in event_types else FALLBACK_TYPE,
                  event_label=slots.get("event_label") or "", who=[name], description=slots.get("description") or "",
@@ -310,6 +331,15 @@ def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES
 def stems(label: str) -> set:
     """Label words with a plain -ing/-s ending cut off, so "showering" ~ "shower" (only for matching detail answers)."""
     return {re.sub(r"(ing|s)$", "", word) if len(word) > 5 else word for word in get_words(label)}
+
+
+def names_only_people(slots: dict) -> bool:
+    """Whether the label is only people: words of with_whom, PERSON_WORDS and capitalised names, at least one of
+    them not just capitalised."""
+    people = {word.lower() for person in slots.get("with_whom") or [] for word in re.findall(r"[\w'-]+", person)}
+    words = re.findall(r"[\w'-]+", slots["event_label"])
+    known = [w.lower() in people or w.lower() in PERSON_WORDS for w in words]
+    return any(known) and all(k or w[0].isupper() for k, w in zip(known, words))
 
 
 def refers_to_photo(utterance: str, event: Event, photo: Event) -> bool:
@@ -491,6 +521,9 @@ class DayAgent:
     # ---- states
 
     def _on_name(self, utterance):
+        words = re.findall(r"[a-z']+", utterance.lower())
+        if not NAME_PATTERN.search(utterance) and all(word in NOT_A_NAME for word in words):
+            return self.ask(NAME_AGAIN, "name")
         self.name = parse_name(utterance)
         if self.ask_home:
             self.state = "home"
@@ -571,6 +604,31 @@ class DayAgent:
             self.echoed = touched
             return self.ask(f"{echo} {question}")
         return question
+
+    def pick_photo_answer(self, events: list, utterance: str, photo_id: str) -> Optional[int]:
+        """The index of the activity in this answer to the photo question that is the photo: of those that are new
+        (no merge with another event) and refer to the photo, the one sharing the most words with the photo's label,
+        objects and place, plus PHOTO_PERSON_BONUS if it has people and the photo shows a person. Ties: the first.
+        None if no activity refers to the photo."""
+        photo = self.timeline.events[photo_id]
+        photo_words = stems(" ".join([photo.event_label] + list(photo.what) + list(photo.where)))
+        best = None
+        for n, event in enumerate(events):
+            _, score = self.timeline.best_match(event)
+            if score >= MERGE_THRESHOLD or not refers_to_photo(utterance, event, photo):
+                continue
+            value = len(stems(" ".join([event.event_label] + list(event.what) + list(event.where))) & photo_words)
+            if photo_id in self.photo_questions and event.with_whom:
+                value += PHOTO_PERSON_BONUS
+            if best is None or value > best[0]:
+                best = (value, n)
+        return best[1] if best else None
+
+    def mentions(self, utterance: str, event_id: str) -> bool:
+        """Whether the answer itself names the event (a word of its label or objects): an LLM that repeats a known
+        event for an answer without content is no reason to talk about that photo."""
+        event = self.timeline.events[event_id]
+        return bool(stems(utterance) & stems(" ".join([event.event_label] + list(event.what))))
 
     def photo_follow_up(self) -> str:
         """'That matches your photo of X!' + one question about what is still missing for that photo event, when
@@ -681,10 +739,12 @@ class DayAgent:
             untimed = [i for i, e in self.timeline.events.items() if e.source == "photo" and not e.has_time]
             photo_target = untimed[0] if len(untimed) == 1 else None
         added = 0
-        for slots in self.extractor(context):
-            if not slots.get("event_label"):
-                continue
-            event = event_from_slots(slots, self.name, turn, agent_turn=agent_turn)
+        extracted = [(slots, event_from_slots(slots, self.name, turn, agent_turn=agent_turn))
+                     for slots in self.extractor(context)
+                     if slots.get("event_label") and not names_only_people(slots)]
+        photo_pick = (self.pick_photo_answer([event for _, event in extracted], utterance, photo_target)
+                      if photo_target in self.timeline.events else None)
+        for n, (slots, event) in enumerate(extracted):
             detail_target = self.match_detail_target(event, detail_targets)
             if detail_target is not None:
                 # A3: the answer to a detail question restates the event ("we used a towel for showering"); without
@@ -699,19 +759,20 @@ class DayAgent:
                 event.refresh_time()
                 continue_time = None
             if photo_target is not None and photo_target in self.timeline.events:
-                _, score = self.timeline.best_match(event)
-                if score < MERGE_THRESHOLD and refers_to_photo(utterance, event, self.timeline.events[photo_target]):
+                if n == photo_pick:
                     # the answer about the photo: the user's words name it better than the VLM's label
                     photo = self.timeline.events[photo_target]
                     photo.event_label = event.event_label or photo.event_label
                     merge_into(photo, event)
                     self.recent_ids.append(photo_target)
                     self.apply_end_time(photo_target, slots.get("end_time"))
-                    photo_target = None  # only the first new activity of the answer
+                    photo_target = None  # only one activity of the answer is the photo
                     continue
-                if score < MERGE_THRESHOLD:
-                    self.unask_photo(photo_target)  # the user moved on: ask about the photo again later
-                photo_target = None
+                if photo_pick is None:
+                    _, score = self.timeline.best_match(event)
+                    if score < MERGE_THRESHOLD:
+                        self.unask_photo(photo_target)  # the user moved on: ask about the photo again later
+                    photo_target = None
             target = match_echoed(event, echoed) if correcting else None
             if target:
                 self.timeline.correct(target, event, ECHO_ROLES)
@@ -722,7 +783,7 @@ class DayAgent:
             added += not merged
             self.recent_ids.append(event_id)
             if (merged and event_id != asked_photo and self.timeline.events[event_id].source == "photo"
-                    and event_id not in self.photo_matches):
+                    and event_id not in self.photo_matches and self.mentions(utterance, event_id)):
                 self.photo_matches.append(event_id)
             self.apply_end_time(event_id, slots.get("end_time"))
         touched = []

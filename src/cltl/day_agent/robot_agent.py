@@ -12,6 +12,7 @@ Start it from B's bridge with src on the path, e.g.
 """
 
 import os
+import re
 from dataclasses import dataclass, field
 
 from cltl.day_agent.agent import DayAgent, LLMExtractor
@@ -65,6 +66,15 @@ def llm_extractor():
     return LLMExtractor(client, model)
 
 
+def with_article(question: str) -> str:
+    """Adds "the" after "Who is" when no article follows: the bridge builds the question from the VLM's description
+    of the person, which may lack one."""
+    match = re.match(r"(Who is )(\w+)", question)
+    if match and match.group(2).lower() not in ("the", "a", "an", "this", "that", "he", "she", "they"):
+        return question[:match.end(1)] + "the " + question[match.end(1):]
+    return question
+
+
 def is_clutter(item: str) -> bool:
     words = item.lower().replace("-", " ").split()
     return bool(words) and words[-1] in VLM_CLUTTER
@@ -104,7 +114,7 @@ class RobotDayAgent:
             return Reply()
         event_id = photos[seed.photo_id] = agent.add_photo_events([event_from_seed(seed)])[0]
         if getattr(seed, "target_person_id", None) and getattr(seed, "question", ""):
-            agent.photo_questions[event_id] = seed.question  # e.g. "Who is the person on the left in a red coat?"
+            agent.photo_questions[event_id] = with_article(seed.question)
         if agent.turn_id == 0:  # the first input opens the conversation
             return Reply(agent.start())
         return Reply()
