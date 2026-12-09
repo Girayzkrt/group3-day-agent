@@ -44,21 +44,28 @@ eval/live/
 3. **Freeze.** After the photos, `day.csv` and `gold.json` are not changed again.
 4. **Print** each person's `sheet.md` and one notes sheet per run.
 5. **Stack.** `CLTL_TENANT=group3` everywhere (ChatUI, backend, B's bridge). The agent's LLM server is running with
-   the same model as the simulated runs. Eliza is silenced, so only our agent answers on `cltl.topic.text_out`.
+   the same model as the simulated runs. The platform's own greeting ("Do you want to talk to me?") stays; the
+   analyses start at our agent's first line ("Hi! I would like to hear about your day…").
 6. **Rehearsal.** One short run end to end, including the export. Log it in `runs.csv` as `rehearsal`; not scored.
 7. **Consent.** Everyone agrees that their voice is recorded in EMISSOR and used in the reports and the hand-in.
 
-## Each run (about 20 minutes)
+## Each run (about 20 minutes, no fixed limit)
 
 1. The tester reads their sheet, then keeps it in front of them.
 2. The operator starts a **fresh scenario** and reads out its ID; the note-taker writes it in `runs.csv`.
-3. The operator does the platform greeting and uploads the 3 photos, earliest event first.
-4. The tester talks to the robot: tell the day in your own words, answer what is asked with at most one extra
-   detail, correct a mistake once, don't read the sheet aloud, say "that's all" at the end.
+3. The operator uploads **all 3 photos right away**, earliest event first. The first photo starts the
+   conversation (the robot asks the name); photos 2 and 3 go up **before the tester answers**. Each takes a few
+   seconds for the VLM. A photo uploaded later interrupts the conversation with a photo question.
+4. The tester talks to the robot. The robot asks the name and home, then about each photo, then the morning,
+   afternoon and evening, then only what is still missing (times, empty stretches, details per activity).
+   Tell the day in your own words, answer what is asked with at most one extra detail, correct a mistake once,
+   don't read the sheet aloud. If the robot gets your **name** wrong, say "My name is …" again (or type it).
 5. The note-taker marks incidents on the notes sheet: misheard words, wrong facts, repeated questions,
    corrections, delays over 5 seconds, crashes.
-6. **Stop** when the robot ends the conversation (after 15 answers, `robot_agent.LIVE_MAX_ANSWERS`, about
-   10 minutes). If it has not ended after 20 minutes, the tester says "that's all".
+6. **Stop** when the robot ends the conversation: it has nothing left to ask and gives its summary. The tester can
+   say "stop" at any time, and the operator can end a run that loops or runs out of time: the day so far is
+   exported as it is. The answer cap (50, `robot_agent.LIVE_MAX_ANSWERS`) is only a safety net. The note-taker
+   writes how the run ended (`ended`: agent / tester / operator / cap) and the number of answers in `runs.csv`.
 7. The tester answers the six questions on the notes sheet.
 8. The operator exports the run (`python -m part_b export <scenario id> ...`, see `docs/PART_B.md`) and checks that
    the manifest, `day.json` and the media open. The note-taker writes the end time and "exported: yes".
