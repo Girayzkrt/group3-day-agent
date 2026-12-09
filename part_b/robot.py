@@ -27,7 +27,7 @@ from emissor.representation.util import marshal, register_type_var
 
 from . import vision
 from .session import Session, load_agent, read_json, recorded_tenant, safe_id, save_json
-from .speech import WhisperScorer
+from .speech import WhisperScorer, is_silence
 from .voice import speak_windows
 
 LOG = logging.getLogger(__name__)
@@ -152,6 +152,9 @@ class Bridge:
             if session is None:
                 return  # The platform owns setup/consent before the first photo.
             speech = self.scorer.from_event(payload, self.media.audio)
+            if is_silence(speech):
+                LOG.info("Ignoring spoken %r: silence or the robot's own voice, not an answer", speech.text)
+                return
             segments = payload.get("audio_segment", [])
             if isinstance(segments, dict):
                 segments = [segments]
