@@ -2,7 +2,7 @@
 
 Each team member tells the Leolani robot about one day: their own day, with some details invented
 to fill the gaps. That day is written down **before** the session as the GOLD the run is scored against.
-The session steps follow B's operator checklist in `docs/PART_B.md` (branch `part-b-robot`).
+The setup and commands are in the README (section "Live robot session"); `docs/PART_B.md` explains the bridge.
 
 ## What we measure
 
@@ -53,9 +53,10 @@ eval/live/
 
 1. The tester reads their sheet, then keeps it in front of them.
 2. The operator starts a **fresh scenario** and reads out its ID; the note-taker writes it in `runs.csv`.
-3. The operator uploads **all 3 photos right away**, earliest event first. The first photo starts the
-   conversation (the robot asks the name); photos 2 and 3 go up **before the tester answers**. Each takes a few
-   seconds for the VLM. A photo uploaded later interrupts the conversation with a photo question.
+3. The operator answers the platform greeting ("Do you want to talk to me?") with "yes", then uploads **all 3
+   photos right away**, earliest event first. The first photo starts the conversation (the robot asks the name);
+   photos 2 and 3 go up **before the tester answers**. Each takes a few seconds for the VLM. A photo uploaded
+   later interrupts the conversation with a photo question.
 4. The tester talks to the robot. The robot asks the name and home, then about each photo, then the morning,
    afternoon and evening, then only what is still missing (times, empty stretches, details per activity).
    Tell the day in your own words, answer what is asked with at most one extra detail, correct a mistake once,
@@ -67,8 +68,9 @@ eval/live/
    exported as it is. The answer cap (50, `robot_agent.LIVE_MAX_ANSWERS`) is only a safety net. The note-taker
    writes how the run ended (`ended`: agent / tester / operator / cap) and the number of answers in `runs.csv`.
 7. The tester answers the six questions on the notes sheet.
-8. The operator exports the run (`python -m part_b export <scenario id> ...`, see `docs/PART_B.md`) and checks that
-   the manifest, `day.json` and the media open. The note-taker writes the end time and "exported: yes".
+8. The operator exports the run (README, step 4) and checks that the manifest, `day.json` and
+   `emissor/<id>/text.json` are there. The bridge stays running until this is done. The note-taker writes the end
+   time and "exported: yes".
 
 **If something breaks:** note the turn, export what is there, start a new scenario and continue where the
 tester was. Log it as a new row with `restart of <run id>`. Both rows are scored.
