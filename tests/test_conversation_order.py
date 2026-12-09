@@ -290,3 +290,18 @@ def test_a_place_among_the_objects_moves_to_where():
                                    where=["city centre"]), "Emma", {"turn_id": 1, "utterance": "x"})
     assert event.with_what == ["bag"]
     assert event.where == ["supermarket", "city centre"]
+
+
+def test_a_lower_case_name_after_my_name_is_is_a_name():
+    agent = DayAgent(ScriptedExtractor({}), output_folder=None)
+    agent.start()
+    agent.respond("my name is damla")
+    assert agent.name == "Damla"
+    # a misheard name fixed in lower case in the home answer
+    agent = DayAgent(ScriptedExtractor({}), output_folder=None)
+    agent.start()
+    agent.respond("My name is Thumbler.")
+    assert agent.respond("My name is damla") == NAME_FIX_HOME_QUESTION.format(name="Damla")
+    assert agent.name == "Damla" and agent.home == ""
+    # "I am" still needs a capital: "i am tired" is not a name
+    assert agent_module.parse_name("i am tired") != "Tired"

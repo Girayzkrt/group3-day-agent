@@ -84,6 +84,8 @@ NOT_OTHERS = {"alone", "nobody", "no one", "none", "myself", "herself", "himself
 LIST_SLOTS = ["what", "with_what", "with_whom", "where"]
 PARTS = ["night", "morning", "midday", "afternoon", "evening"]
 NAME_PATTERN = re.compile(r"\b(?i:my name is|i am|i'm|this is|call me|it's|it is)\s+([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)?)")
+# After an explicit "my name is" or "call me", a name typed in lower case is still a name ("i am tired" is not)
+EXPLICIT_NAME_PATTERN = re.compile(r"\b(?:my\s+name\s+is|my\s+name's|call\s+me)\s+([a-z][\w'-]*)", re.IGNORECASE)
 
 OPENING = "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?"
 HOME_QUESTION = "Nice to meet you, {name}. Where do you live? The town and the country are enough."
@@ -185,10 +187,17 @@ def make_when(start_time):
     return when
 
 
+def capitalize(name: str) -> str:
+    return name[:1].upper() + name[1:]
+
+
 def parse_name(text):
     match = NAME_PATTERN.search(text)
     if match:
         return match.group(1)
+    match = EXPLICIT_NAME_PATTERN.search(text)
+    if match:
+        return capitalize(match.group(1))
     return " ".join(re.findall(r"[\w'-]+", text)[:3]) or "the user"
 
 
@@ -522,7 +531,8 @@ class DayAgent:
 
     def _on_name(self, utterance):
         words = re.findall(r"[a-z']+", utterance.lower())
-        if not NAME_PATTERN.search(utterance) and all(word in NOT_A_NAME for word in words):
+        if not NAME_PATTERN.search(utterance) and not EXPLICIT_NAME_PATTERN.search(utterance) \
+                and all(word in NOT_A_NAME for word in words):
             return self.ask(NAME_AGAIN, "name")
         self.name = parse_name(utterance)
         if self.ask_home:
@@ -533,8 +543,8 @@ class DayAgent:
     def _on_home(self, utterance):
         fix = parse_name_correction(utterance)
         own = OWN_NAME_PATTERN.search(utterance)
-        new_name = own.group(1) if own and own.group(1)[0].isupper() else (fix[1] if fix else None)
-        if new_name and new_name != self.name:
+        new_name = capitalize(own.group(1)) if own else (fix[1] if fix else None)
+        if new_name and new_name.lower() != self.name.lower():
             # "My name is Damla" after "Nice to meet you, Domlo": fix the name; keep a home said in the same answer
             self.name = new_name
             home = HOME_IN_ANSWER.search(utterance)
