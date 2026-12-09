@@ -77,7 +77,17 @@ tester was. Log it as a new row with `restart of <run id>`. Both rows are scored
 
 ## After the session
 
-1. Copy each exported `runs/<scenario id>/` to `output/live/<scenario id>/`.
-2. Commit `runs.csv` and type the notes sheets into `eval/live/notes/<run id>.md`.
-3. Score with `eval/score_live.py`: course scorer against `<name>/gold.json`, BLANC, FN/FP per role, knowledge
-   per turn, error analysis.
+1. Fill in `runs.csv` (persona and scenario ID of every run) and type the notes sheets into
+   `eval/live/notes/<run id>.md`.
+2. **Score the live runs (C6):** `python eval/score_live.py --all`. It copies each run from `runs/` to
+   `output/live/<scenario id>/` (without the bridge's captures) and writes there `scores.json`, `report.md` and
+   `turn_evaluation.csv`: course scorer against `<name>/gold.json`, BLANC, FN/FP per role, knowledge per answer,
+   efficiency (answers, minutes, corrections) and the error analysis (missed events, duplicates, role mismatches,
+   turn trace). One row per run goes into `output/live/scores.csv` and `role_errors.csv`.
+3. **Course analyses:** `python eval/course_analyses.py --course <ma-communicative-robots checkout> --all`:
+   dialogue acts, emotions, likelihood and LLM-as-a-judge coherence per turn, from our agent's first line on.
+   Needs the `transformers` package and, for the judge, llama-server running.
+4. **Simulated comparison (C3), any time:** `python eval/run_eval.py` (ours, hour by hour and part of day on the 5
+   example days; `--repeat 3` for more runs per day). Saved runs are skipped, so it can be stopped and continued.
+5. **Tables and figures (C7):** `python eval/tables.py` writes `output/results.md` and `output/figures/`.
+6. Commit `runs.csv`, the notes, `output/live/`, `output/eval/` and `output/results.md` with the figures.
