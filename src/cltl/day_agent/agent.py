@@ -4,13 +4,16 @@ It has the interface of the course's simulated user loop (run_interview): start(
 done and day. respond() writes no files and uses no event bus, so the robot service (B) can call it directly; the only
 outside call it makes is the extractor, which by default asks the LLM for the events in the answer.
 
-The conversation:
-1. Ask the name (and the home town, for the most general values of `where`).
-2. "Tell me about your day." Every answer goes through the extractor; each extracted event goes through
-   Timeline.add_or_merge, so a later answer fills an event instead of adding it twice.
-3. Ask about the top gap (rank_gaps -> group_top_question -> question_for), one question for up to 3 events.
-4. Stop (temporary rule, A5 replaces it): MAX_EVENTS events, MAX_ANSWERS answers, or no gaps left after one last
-   "anything else?". finish() saves the day as course JSON.
+The conversation (our idea: photos first, a timeline with gaps, questions that fit, check what was heard):
+1. Ask the name (and the home town, for the most general values of `where`). The home answer may fix the name.
+2. Photos first (PHOTOS_FIRST): one question per photo that has no time yet, in upload order.
+3. A rough day (ROUGH_DAY): morning, afternoon, evening. Every answer goes through the extractor; each extracted
+   event goes through Timeline.add_or_merge, so a later answer fills an event instead of adding it twice. A later
+   answer that merges into a photo event gets one follow-up about that photo (PHOTO_FOLLOW_UP).
+4. Ask about the top gap (rank_gaps -> group_top_question -> question_for), one question for up to 3 events: no
+   time, empty stretches, walking on to the end of the day, then the details per type of activity.
+5. Stop: MAX_EVENTS events, MAX_ANSWERS answers, or no gaps left after one last "anything else?". finish() saves
+   the day as course JSON. Each answer leaves an entry in `trace` (what it added or filled).
 
 Placeholders for later tasks: question wording (A3, gaps.question_for), confirmation with the ASR confidence (A4, the
 `confidence` argument is stored but not used yet), the stopping rule (A5), photos opening the talk (B4).
@@ -24,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, Optional
 
-from cltl.day_agent.confirmation import (ECHO_ROLES, confirmation_style, echo_text, is_correction,
+from cltl.day_agent.confirmation import (ECHO_ROLES, OWN_NAME_PATTERN, confirmation_style, echo_text, is_correction,
                                          match_echoed, parse_name_correction, replace_name)
 from cltl.day_agent.gaps import (DEFAULT_DURATION_MIN, TYPE_GROUPS, group_top_question, question_for, rank_gaps,
                                  role_question)
@@ -100,8 +103,29 @@ PHOTO_REFERENCE_PHRASES = ("that was", "this was", "it was", "that is", "this is
 PHOTO_QUESTION = "Tell me about your photo of {label}: when was that, and who was with you?"
 # The same for a photo without a VLM description (B's placeholder when Qwen is not configured): no label to name
 PHOTO_QUESTION_NO_DETAILS = "Tell me about the photo you showed me: what were you doing, when was that, and who was with you?"
+# The label B's bridge gives a photo when the VLM is not configured: then there is nothing to name the photo by
+PHOTO_PLACEHOLDER_LABEL = "an activity in your photo"
 NAME_ACK = "Thank you, {name} it is."
 ANYTHING_ELSE = "Is there anything else you did today that we have not talked about yet?"
+
+# Our idea, aspect 1 (photos first): after the name and home, one question per photo that has no time yet, before the
+# rest of the day. The photos the user showed give the timeline its first anchors.
+PHOTOS_FIRST = True
+PHOTOS_INTRO = "You showed me {n} photo{s}, let's start with {them}."
+# Aspect 2 (a timeline with gaps): then a rough day, one question per part of the day, and only then the gap
+# questions (no time, empty stretches, missing details)
+ROUGH_DAY = True
+ROUGH_DAY_INTRO = "Thank you! Now the rest of your day, briefly."
+PART_QUESTIONS = [("morning", "Tell me about your morning: when did you get up, and what did you do until lunch?"),
+                  ("afternoon", "And your afternoon: what did you do, and at what times?"),
+                  ("evening", "And your evening, until you went to bed?")]
+# A later answer about an activity on a photo (it merges into the photo event): say so, and ask one thing that is
+# still missing for it, e.g. the VLM's question about a person in the photo, or a missing role of its type
+PHOTO_FOLLOW_UP = True
+PHOTO_RECOGNISED = "That matches your photo of {label}!"
+# The home answer corrects the name the agent repeated ("Nice to meet you, Domlo" - "My name is Damla")
+NAME_FIX_HOME_QUESTION = "Sorry, {name}! Where do you live? The town and the country are enough."
+HOME_IN_ANSWER = re.compile(r"\b(?:i\s+live|living|i'm\s+from|i\s+am\s+from|from)\s+(?:in\s+)?(.+)", re.IGNORECASE)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -221,12 +245,16 @@ class LLMExtractor:
             - what: the things the activity was about: food, objects, topics
             - with_what: the tools, devices or vehicles that were used
             - with_whom: the people or animals that took part, with their relation if known, e.g. ["his colleague Tom"]
-            - where: the place from the most specific to the most general, ending with the town, country and continent
+            - where: the place from the most specific to the most general, ending with the town, country and continent.
+              For travel, where is the destination
             - start_time: the clock time it started as "HH:MM" in 24 hours, null if not said
             - part_of_day: night, morning, midday, afternoon or evening if said without a clock time, else null
             - how_long: the duration in minutes, null if not said
             - end_time: the clock time it ended as "HH:MM" in 24 hours, null if not said
 
+            Going somewhere by bike, on foot, by car, bus, tram, metro or train is a travel event, not sport, unless
+            it was exercise for its own sake (a run, a bike tour). Its event_label says where to, e.g. "cycling to the
+            gym", and its with_what holds the vehicle.
             The answer can be about an activity that was already noted (see the list below). Then use the SAME
             event_label and only fill what the answer adds, e.g. a time or a duration. If the user says yes to a
             question such as "Did the lecture go on until 11:10?", give the lecture with its start_time and the
@@ -257,7 +285,7 @@ class LLMExtractor:
             return []
 
 
-def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES) -> Event:
+def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES, agent_turn: dict = None) -> Event:
     """An Event from the extractor's slots, with `when` written as in the example days."""
     start_time = slots.get("start_time")
     if start_time and re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", start_time):
@@ -272,7 +300,7 @@ def event_from_slots(slots: dict, name: str, turn: dict, event_types=EVENT_TYPES
     return Event(event_type=event_type if event_type in event_types else FALLBACK_TYPE,
                  event_label=slots.get("event_label") or "", who=[name], description=slots.get("description") or "",
                  when=when, how_long=how_long if isinstance(how_long, int) and how_long > 0 else None,
-                 human_turn=[turn], **lists)
+                 human_turn=[turn], agent_turn=[agent_turn] if agent_turn else [], **lists)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -368,6 +396,16 @@ class DayAgent:
         self.carried_added = 0
         self.last_confidence = None
         self.path = None
+        # photos first and the rough day (aspects 1 and 2)
+        self.photos_pending = False
+        self.parts_left = [part for part, _ in PART_QUESTIONS] if ROUGH_DAY else []
+        self.photo_questions = {}  # photo event id -> the VLM's question about a person in it (set by the robot)
+        self.photo_followed = set()  # photo events that got their one follow-up after a later answer matched them
+        self.photo_matches = []  # photo events the last answer merged into (not as the answer to the photo question)
+        # what the last question was about, and one entry per answer: what it added or filled (see trace_entry)
+        self.question_kind = ""
+        self.question_about = []
+        self.trace = []
 
     # ---- saving and restoring (the robot bridge restarts without calling the LLM again)
 
@@ -397,7 +435,7 @@ class DayAgent:
 
     def start(self) -> str:
         self.turn_id = 1
-        return self.ask(OPENING)
+        return self.ask(OPENING, "name")
 
     def respond(self, utterance: str, confidence: Optional[str] = None) -> str:
         """The answer of the user -> the next question, or the closing line. No file or bus I/O."""
@@ -405,12 +443,33 @@ class DayAgent:
         self.turn_id += 1
         self.answers += 1
         self.last_confidence = confidence  # A4 will use it
+        before = {event_id: dataclasses.asdict(event) for event_id, event in self.timeline.events.items()}
+        asked = (self.question, self.question_kind, self.question_about)
         if utterance.lower().strip(".! ") in STOP_WORDS:
             reply = self.finish()
         else:
             reply = getattr(self, f"_on_{self.state}")(utterance)
+        self.trace.append(self.trace_entry(utterance, asked, before))
         self.turn_id += 1
         return reply
+
+    def trace_entry(self, utterance: str, asked: tuple, before: dict) -> dict:
+        """One answer in the trace: the question and what it was about, the answer, and the events it added
+        (id -> label) or filled (id -> the roles that changed). Shows whether an answer landed in the event the
+        question was about, or made a second one."""
+        added, filled = {}, {}
+        for event_id, event in self.timeline.events.items():
+            if event_id not in before:
+                added[event_id] = event.event_label
+                continue
+            now = dataclasses.asdict(event)
+            roles = [role for role in ("event_type", "event_label", "what", "where", "when", "how_long", "with_what",
+                                       "with_whom") if now[role] != before[event_id][role]]
+            if roles:
+                filled[event_id] = roles
+        question, kind, about = asked
+        return {"turn_id": self.turn_id, "question": question, "kind": kind, "about": list(about),
+                "answer": utterance, "added": added, "filled": filled}
 
     def finish(self) -> str:
         self.state = "done"
@@ -435,14 +494,46 @@ class DayAgent:
         self.name = parse_name(utterance)
         if self.ask_home:
             self.state = "home"
-            return self.ask(HOME_QUESTION.format(name=self.name))
-        self.state = "events"
-        return self.ask(DAY_QUESTION.format(name_part=f", {self.name}"))
+            return self.ask(HOME_QUESTION.format(name=self.name), "home")
+        return self.begin_day(f", {self.name}")
 
     def _on_home(self, utterance):
+        fix = parse_name_correction(utterance)
+        own = OWN_NAME_PATTERN.search(utterance)
+        new_name = own.group(1) if own and own.group(1)[0].isupper() else (fix[1] if fix else None)
+        if new_name and new_name != self.name:
+            # "My name is Damla" after "Nice to meet you, Domlo": fix the name; keep a home said in the same answer
+            self.name = new_name
+            home = HOME_IN_ANSWER.search(utterance)
+            if not home:
+                return self.ask(NAME_FIX_HOME_QUESTION.format(name=new_name), "home")
+            utterance = home.group(1)
         self.home = utterance.strip(" .")
+        return self.begin_day("")
+
+    def begin_day(self, name_part: str) -> str:
+        """After the name and home: the photo round (aspect 1), else the rough day (aspect 2), else the day question."""
         self.state = "events"
-        return self.ask(DAY_QUESTION.format(name_part=""))
+        photos = [i for i, e in self.timeline.events.items() if e.source == "photo" and not e.has_time]
+        if PHOTOS_FIRST and photos:
+            self.photos_pending = True
+            n = len(photos)
+            intro = PHOTOS_INTRO.format(n=n, s="" if n == 1 else "s", them="it" if n == 1 else "those")
+            question = self.ask_gaps(self.photo_gaps())
+            return self.ask(f"Thank you{name_part}. {intro} {question}")
+        if self.parts_left:
+            question = self.part_question()
+            return self.ask(f"Thank you{name_part}. {question}")
+        return self.ask(DAY_QUESTION.format(name_part=name_part), "day")
+
+    def photo_gaps(self) -> list:
+        """The open no-time gaps of photo events, in the order the photos came in."""
+        return [gap for gap in self.open_gaps()
+                if gap.kind == "no_when" and self.timeline.events[gap.event_ids[0]].source == "photo"]
+
+    def part_question(self) -> str:
+        part = self.parts_left.pop(0)
+        return self.ask(dict(PART_QUESTIONS)[part], f"rough_day:{part}")
 
     def _on_events(self, utterance):
         name_fix = parse_name_correction(utterance)
@@ -466,12 +557,46 @@ class DayAgent:
         if echo and style == "explicit" and self.answers < self.max_answers:
             # its own question; the next question waits, and the new events still count for the walk forward
             self.echoed, self.carried_added = touched, added
-            return self.ask(echo)
+            return self.ask(echo, "confirm", [i for i, _ in touched])
+        follow_up = self.photo_follow_up()
+        if follow_up:
+            # the walk forward still counts the new events of this answer at the next question
+            self.carried_added = added
+            if echo:
+                self.echoed = touched
+                return self.ask(f"{echo} {follow_up}")
+            return follow_up
         question = self.next_question(added)
         if echo and not self.done:
             self.echoed = touched
             return self.ask(f"{echo} {question}")
         return question
+
+    def photo_follow_up(self) -> str:
+        """'That matches your photo of X!' + one question about what is still missing for that photo event, when
+        the last answer merged into a photo event (once per photo). The VLM's question about a person in the photo
+        comes first while nobody is named for it; else the top missing role of the event's type. '' when there is
+        nothing to ask, or when the answer cap or event cap is reached (the next question then ends the talk)."""
+        if (not PHOTO_FOLLOW_UP or self.answers >= self.max_answers
+                or len(self.timeline) >= self.max_events):
+            return ""
+        for event_id in self.photo_matches:
+            if event_id in self.photo_followed or event_id not in self.timeline.events:
+                continue
+            self.photo_followed.add(event_id)
+            event = self.timeline.events[event_id]
+            recognised = PHOTO_RECOGNISED.format(label=event.event_label or "that")
+            person_question = self.photo_questions.pop(event_id, None)
+            if person_question and not event.with_whom:
+                self.detail_targets = [event_id]
+                return self.ask(f"{recognised} {person_question}", "photo_follow_up", [event_id])
+            for gap in self.open_gaps():
+                if gap.kind == "missing_role" and gap.event_ids == [event_id]:
+                    self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
+                    self.detail_targets = [event_id]
+                    question = role_question(gap.role, gap.group, event.event_label or "that")
+                    return self.ask(f"{recognised} {question}", "photo_follow_up", [event_id])
+        return ""
 
     # ---- helpers
 
@@ -518,8 +643,12 @@ class DayAgent:
                 return NAME_ACK.format(name=new)
         return ""
 
-    def ask(self, question: str) -> str:
+    def ask(self, question: str, kind: str = None, about=None) -> str:
+        """Remember the question (for the extractor and the trace) and return it. kind/about say what it asks about,
+        e.g. ("empty_stretch", [the events around it]); None keeps the kind already set for this reply."""
         self.question = question
+        if kind is not None:
+            self.question_kind, self.question_about = kind, list(about or [])
         return question
 
     def known_events(self) -> list:
@@ -537,6 +666,8 @@ class DayAgent:
         where touched lists (event_id, roles) whose time or place this answer set or changed."""
         context = ExtractionContext(self.name, self.home, self.question, utterance, self.known_events())
         turn = {"turn_id": self.turn_id, "utterance": utterance}
+        agent_turn = {"turn_id": self.turn_id - 1, "utterance": self.question}
+        self.photo_matches = []
         before = {i: (list(e.when), list(e.where)) for i, e in self.timeline.events.items()}
         echoed = [(i, self.timeline.events[i]) for i, _ in self.echoed if i in self.timeline.events]
         self.echoed = []
@@ -544,6 +675,7 @@ class DayAgent:
         detail_targets, self.detail_targets = self.detail_targets, []
         continue_time = self.continue_time
         photo_target, self.photo_target = self.photo_target, None
+        asked_photo = photo_target  # the photo this answer is about: merging into it is no "later match"
         if photo_target is None and get_words(utterance) & PHOTO_WORDS:
             # "the dinner in the photo was at seven": the one photo we have no time for yet
             untimed = [i for i, e in self.timeline.events.items() if e.source == "photo" and not e.has_time]
@@ -552,7 +684,7 @@ class DayAgent:
         for slots in self.extractor(context):
             if not slots.get("event_label"):
                 continue
-            event = event_from_slots(slots, self.name, turn)
+            event = event_from_slots(slots, self.name, turn, agent_turn=agent_turn)
             detail_target = self.match_detail_target(event, detail_targets)
             if detail_target is not None:
                 # A3: the answer to a detail question restates the event ("we used a towel for showering"); without
@@ -589,6 +721,9 @@ class DayAgent:
             event_id, merged = self.timeline.add_or_merge(event)
             added += not merged
             self.recent_ids.append(event_id)
+            if (merged and event_id != asked_photo and self.timeline.events[event_id].source == "photo"
+                    and event_id not in self.photo_matches):
+                self.photo_matches.append(event_id)
             self.apply_end_time(event_id, slots.get("end_time"))
         touched = []
         for event_id, event in self.timeline.events.items():
@@ -600,7 +735,14 @@ class DayAgent:
         return added, touched
 
     def open_gaps(self) -> list:
-        return [gap for gap in rank_gaps(self.timeline) if self.asked.get(gap_key(gap), 0) < MAX_ASKS_PER_GAP]
+        """The gaps that may still be asked. Details of a photo that never got a time are not asked: its label is the
+        VLM's description ("two hands holding popcorn"), and the told activity it shows is usually a separate event."""
+        return [gap for gap in rank_gaps(self.timeline) if self.asked.get(gap_key(gap), 0) < MAX_ASKS_PER_GAP
+                and not (gap.kind == "missing_role" and self.is_untimed_photo(gap.event_ids[0]))]
+
+    def is_untimed_photo(self, event_id: str) -> bool:
+        event = self.timeline.events.get(event_id)
+        return event is not None and event.source == "photo" and not event.has_time
 
     def next_question(self, added: int) -> str:
         """Order: fix the timeline we have (no time, empty stretches) -> walk the day forward -> details -> one
@@ -610,19 +752,33 @@ class DayAgent:
         self.last_was_continue = False
         if len(self.timeline) >= self.max_events or self.answers >= self.max_answers:
             return self.finish()
+        if self.photos_pending:
+            # aspect 1: the photo round, one photo after the other, then the rough day
+            photo_gaps = self.photo_gaps()
+            if photo_gaps:
+                return self.ask_gaps(photo_gaps)
+            self.photos_pending = False
+            if self.parts_left:
+                return self.ask(f"{ROUGH_DAY_INTRO} {self.part_question()}")
+        if self.parts_left:
+            # aspect 2: a rough day, morning, afternoon and evening, before the gap questions
+            return self.part_question()
         gaps = self.open_gaps()
         if gaps and gaps[0].kind in CONTINUE_AFTER_KINDS:
             return self.ask_gaps(gaps)
         if self.day_is_open():
             self.last_was_continue = True
             detail = self.detail_question(gaps) if ASK_DETAIL_WHILE_WALKING else ""
-            return self.ask(f"{detail} {self.continue_question()}" if detail else self.continue_question())
+            _, last = self.last_event()
+            last_id = next((i for i, e in self.timeline.events.items() if e is last), None)
+            question = f"{detail} {self.continue_question()}" if detail else self.continue_question()
+            return self.ask(question, "walk", [last_id] if last_id else [])
         if gaps:
             return self.ask_gaps(gaps)
         # one "anything else?" when the gaps run out; ask again only if it brought something new
         if ASK_ANYTHING_ELSE and (not self.asked_anything_else or added):
             self.asked_anything_else = True
-            return self.ask(ANYTHING_ELSE)
+            return self.ask(ANYTHING_ELSE, "anything_else")
         return self.finish()
 
     def ask_gaps(self, gaps: list) -> str:
@@ -632,14 +788,15 @@ class DayAgent:
             # the photo question names one photo: only its gap counts as asked, the other untimed photos stay open
             self.asked[gap_key(group[0])] = self.asked.get(gap_key(group[0]), 0) + 1
             self.photo_target = group[0].event_ids[0]
-            if not first.what and not first.where:
-                return self.ask(PHOTO_QUESTION_NO_DETAILS)
-            return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"))
+            if not first.what and not first.where and first.event_label in ("", PHOTO_PLACEHOLDER_LABEL):
+                return self.ask(PHOTO_QUESTION_NO_DETAILS, "photo", [self.photo_target])
+            return self.ask(PHOTO_QUESTION.format(label=first.event_label or "that"), "photo", [self.photo_target])
         for gap in group:
             self.asked[gap_key(gap)] = self.asked.get(gap_key(gap), 0) + 1
         if group and group[0].kind == "missing_role":
             self.detail_targets = [gap.event_ids[0] for gap in group]
-        return self.ask(question_for(group, self.timeline))
+        return self.ask(question_for(group, self.timeline), group[0].kind,
+                        [event_id for gap in group for event_id in gap.event_ids])
 
     def unask_photo(self, event_id: str) -> None:
         """The answer to the photo question was about something else: its no_when gap may be asked again, once."""
@@ -722,7 +879,7 @@ class DayAgent:
         first = min(e.start_min for e in timed)
         last = max(e.end_min if e.end_min is not None else e.start_min for e in timed)
         return (f"I noted {n} activit{'y' if n == 1 else 'ies'}, "
-                f"from {format_minutes(first)} to {format_minutes(last)}.")
+                f"from {format_minutes(first)} to {format_minutes(last % (24 * 60))}.")
 
     def save(self) -> str:
         """Write the day as course JSON to output_folder. Coreference chains are added by C (coref.py)."""

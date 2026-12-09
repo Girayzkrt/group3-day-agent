@@ -1,7 +1,8 @@
 import json
 from dataclasses import asdict, dataclass, field
 
-from cltl.day_agent.agent import OPENING, PHOTO_QUESTION, PHOTO_QUESTION_NO_DETAILS
+from cltl.day_agent.agent import (OPENING, PART_QUESTIONS, PHOTO_QUESTION, PHOTO_QUESTION_NO_DETAILS,
+                                  ROUGH_DAY_INTRO)
 from cltl.day_agent.robot_agent import RobotDayAgent
 
 from tests.test_agent import ScriptedExtractor, slots
@@ -29,6 +30,9 @@ def robot(script):
     return RobotDayAgent(make_extractor=lambda: ScriptedExtractor(script))
 
 
+MORNING = dict(PART_QUESTIONS)["morning"]
+
+
 def test_first_photo_opens_the_conversation_and_later_photos_stay_silent():
     agent = robot({})
     assert agent.on_photo("s", Seed("p1", "sharing a meal", ["pasta"], ["dining room"])).text == OPENING
@@ -47,9 +51,11 @@ def test_answer_about_the_photo_fills_the_photo_event():
     })
     agent.on_photo("s", Seed("p1", "sharing a meal", ["plates"], ["dining room"]))
     agent.on_turn("s", Turn("Emma"))
-    agent.on_turn("s", Turn("Amsterdam, the Netherlands."))
-    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION.format(label="sharing a meal")
+    # photos first: the photo question comes right after the home answer
+    assert agent.on_turn("s", Turn("Amsterdam, the Netherlands.")).text.endswith(
+        PHOTO_QUESTION.format(label="sharing a meal"))
     agent.on_turn("s", Turn("That was dinner at 7 pm with Lotte."))
+    agent.on_turn("s", Turn("I woke up at 7."))
     snapshot = agent.finalize("s")
     photo_event = snapshot.day[snapshot.photo_events["p1"]]
     assert photo_event["event_label"] == "pasta dinner" and photo_event["when"][0] == "19:00"
@@ -113,15 +119,16 @@ def test_answer_about_something_else_keeps_the_photo_and_asks_again():
     })
     agent.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
     agent.on_turn("s", Turn("Emma"))
-    agent.on_turn("s", Turn("Amsterdam."))
-    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION.format(label="building a sandcastle")
+    question = PHOTO_QUESTION.format(label="building a sandcastle")
+    assert agent.on_turn("s", Turn("Amsterdam.")).text.endswith(question)
+    assert agent.on_turn("s", Turn("I woke up at 7.")).text == question  # not about the photo: asked again, once
     reply = agent.on_turn("s", Turn("I made lunch at 12:00."))
     snapshot = agent.finalize("s")
     photo = snapshot.day[snapshot.photo_events["p1"]]
     assert photo["event_label"] == "building a sandcastle" and photo["when"] == []
     labels = [e["event_label"] for k, e in snapshot.day.items() if k.startswith("event")]
     assert "making lunch" in labels
-    assert reply.text == PHOTO_QUESTION.format(label="building a sandcastle")  # the photo is still open
+    assert reply.text == f"{ROUGH_DAY_INTRO} {MORNING}"  # then the photo round ends, the photo stays without a time
 
 
 def test_two_untimed_photos_each_get_their_own_question():
@@ -131,11 +138,11 @@ def test_two_untimed_photos_each_get_their_own_question():
     agent.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
     agent.on_photo("s", Seed("p2", "a picnic", ["basket"], ["park"]))
     agent.on_turn("s", Turn("Emma"))
-    agent.on_turn("s", Turn("Amsterdam."))
-    first = agent.on_turn("s", Turn("I woke up at 7.")).text
+    first = agent.on_turn("s", Turn("Amsterdam.")).text
     second = agent.on_turn("s", Turn("That was at 10 with Anna.")).text
-    assert {first, second} == {PHOTO_QUESTION.format(label="building a sandcastle"),
-                               PHOTO_QUESTION.format(label="a picnic")}
+    assert "You showed me 2 photos" in first
+    assert first.endswith(PHOTO_QUESTION.format(label="building a sandcastle"))
+    assert second == PHOTO_QUESTION.format(label="a picnic")
 
 
 def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_only_once():
@@ -143,8 +150,7 @@ def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_o
                    "We built a sandcastle at 10.": [slots("building a sandcastle", "activity", start_time="10:00")]})
     agent.on_photo("s", Seed("p1", "an activity in your photo", [], []))  # B's placeholder without Qwen
     agent.on_turn("s", Turn("Emma"))
-    agent.on_turn("s", Turn("Amsterdam."))
-    assert agent.on_turn("s", Turn("I woke up at 7.")).text == PHOTO_QUESTION_NO_DETAILS
+    assert agent.on_turn("s", Turn("Amsterdam.")).text.endswith(PHOTO_QUESTION_NO_DETAILS)
     agent.on_turn("s", Turn("We built a sandcastle at 10."))
     snapshot = agent.finalize("s")
     assert snapshot.day[snapshot.photo_events["p1"]]["event_label"] == "building a sandcastle"
@@ -154,11 +160,10 @@ def test_photo_without_description_takes_the_answer_and_a_photo_is_asked_again_o
                    "Dinner at 7 pm.": [slots("dinner", start_time="19:00", how_long=60)]})
     other.on_photo("s", Seed("p1", "building a sandcastle", ["sandcastle"], ["beach"]))
     other.on_turn("s", Turn("Emma"))
-    other.on_turn("s", Turn("Amsterdam."))
     question = PHOTO_QUESTION.format(label="building a sandcastle")
-    assert other.on_turn("s", Turn("I woke up at 7.")).text == question
-    assert other.on_turn("s", Turn("Lunch at 12.")).text == question  # asked again once
-    assert other.on_turn("s", Turn("Dinner at 7 pm.")).text != question  # not a third time
+    assert other.on_turn("s", Turn("Amsterdam.")).text.endswith(question)
+    assert other.on_turn("s", Turn("I woke up at 7.")).text == question  # asked again once
+    assert other.on_turn("s", Turn("Lunch at 12.")).text != question  # not a third time
 
 
 def test_name_correction_two_answers_later_renames_the_photo_companion_not_an_older_one():
