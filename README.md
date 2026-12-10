@@ -146,11 +146,15 @@ Check that only our agent answers (no ELIZA reply) and that the reply comes with
    Write the scenario ID (`http://localhost:8003/chatui/chat/current`) in `runs.csv`.
 2. **Platform greeting first:** answer Leolani's "Do you want to talk to me?" before anything else.
    If text comes before that, the platform answers once with "Goodbye ...".
-3. **Upload the 3 photos** from `eval/live/<name>/photos/` (Image tab, Upload, Submit), earliest event first
-   (the order in the photo table of `sheet.md`). The first photo starts our agent.
+3. **Upload all 3 photos right away** from `eval/live/<name>/photos/` (Image tab, Upload, Submit), earliest event
+   first (the order in the photo table of `sheet.md`). The first photo starts our agent, which asks the name;
+   upload photos 2 and 3 **before the tester answers**. The agent then asks about each photo, then the morning,
+   afternoon and evening, then only what is still missing.
 4. **Talk:** the tester tells the day by voice and corrects a mistake once, for example
    "Actually, her name is ...".
-5. **Stop:** the agent stops after 15 answers (about 10 minutes); otherwise say "that's all" after 20 minutes.
+5. **Stop:** the agent ends by itself when it has nothing left to ask (about 20 minutes). The tester can say
+   "stop" at any time, and the operator can end a run that loops; the day so far is kept. The cap of 50 answers
+   is only a safety net.
 6. **Export** right away (step 4 below), then the six questions on the notes sheet.
 
 If the bridge crashes: start it again with the same script. It restores the conversation and continues.

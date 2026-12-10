@@ -11,7 +11,7 @@ from kombu import Exchange
 from part_b import vision
 from part_b.contracts import Person, PhotoSeed
 from part_b.robot import Bridge, IMAGE, TEXT, input_queue, utterance
-from part_b.speech import Speech, WhisperScorer, level
+from part_b.speech import Speech, WhisperScorer, is_silence, level
 from part_b.session import read_json, save_json
 
 
@@ -218,6 +218,15 @@ class PartBTests(unittest.TestCase):
         scorer.model.transcribe.return_value = ([Mock(text="Alice", words=[word])], None)
         scored = scorer.from_event(payload, Mock(return_value=b"reader"))
         self.assertEqual(scored, Speech("platform text", "Alice", .8, "high", "local_whisper"))
+
+    def test_spoken_silence_is_not_an_answer(self):
+        for text in (".", "Thank you.", "You", "... ... ...", "Thanks for watching!"):
+            self.assertTrue(is_silence(Speech(text, text, .6, "medium", "local_whisper")), text)
+            self.assertTrue(is_silence(Speech(text, text, None, "unknown", "platform_fallback")), text)
+        self.assertFalse(is_silence(Speech("Thank you.", "Thank you.", None, "unknown", "keyboard")))
+        self.assertFalse(is_silence(Speech("No.", "No.", .6, "medium", "local_whisper")))
+        self.assertFalse(is_silence(Speech("Thank you, I had toast.", "Thank you, I had toast.", .9, "high",
+                                           "local_whisper")))
 
 
 if __name__ == "__main__":

@@ -34,6 +34,9 @@ TIME_VETO = 0.0
 # the labels overlap: "shift" at 06:45 and "shift handover" at 07:15 (found in a simulated run, see design notes).
 # A follow-up about the same event either reuses its label (the extractor is told to) or has the same start.
 SAME_START_TOLERANCE_MIN = 10
+# A photo event and a told event that both have an exact time and start at most this far apart are the same activity,
+# even when their labels share no word: the photo of "drinking coffee" at 08:45 and the told "breakfast" at 08:45
+PHOTO_SAME_TIME_MIN = 15
 # Event types that count as "not sure yet" when they come from a photo: such a seed may merge with any type
 UNCERTAIN_TYPES = {"", "special", "other", "unknown"}
 
@@ -152,6 +155,8 @@ class Event:
     with_whom: list = field(default_factory=list)
     description: str = ""
     human_turn: list = field(default_factory=list)
+    # the agent's questions this event answers, as in the course DayInterviewer: human_turn[i] answers agent_turn[i]
+    agent_turn: list = field(default_factory=list)
     source: str = "conversation"
     start_min: Optional[int] = None
     end_min: Optional[int] = None
@@ -186,14 +191,16 @@ class Event:
         kwargs.update(event_type=data.get("event_type") or "", event_label=data.get("event_label") or "",
                       description=data.get("description") or "",
                       how_long=how_long if isinstance(how_long, int) and how_long > 0 else None,
-                      human_turn=list(data.get("human_turn") or []), source=data.get("source", source))
+                      human_turn=list(data.get("human_turn") or []), agent_turn=list(data.get("agent_turn") or []),
+                      source=data.get("source", source))
         return cls(**kwargs)
 
     def to_course_dict(self) -> dict:
         """The event in the course format, fields in the order of the example days."""
         return {"event_type": self.event_type, "event_label": self.event_label, "who": list(self.who),
                 "what": list(self.what), "description": self.description, "human_turn": list(self.human_turn),
-                "where": list(self.where), "when": list(self.when), "how_long": self.how_long,
+                "agent_turn": list(self.agent_turn), "where": list(self.where), "when": list(self.when),
+                "how_long": self.how_long,
                 "with_what": list(self.with_what), "with_whom": list(self.with_whom)}
 
 
@@ -267,6 +274,14 @@ def merge_ordered(existing: list, new: list) -> list:
     return result
 
 
+def add_turns(target: Event, candidate: Event):
+    """Add the candidate's human and agent turns that the target does not have yet (by turn_id)."""
+    for role in ("human_turn", "agent_turn"):
+        turns = getattr(target, role)
+        seen = {turn.get("turn_id") for turn in turns}
+        turns.extend(t for t in getattr(candidate, role) if t.get("turn_id") not in seen)
+
+
 def merge_into(target: Event, candidate: Event):
     """Fill the empty roles of target from candidate. Never overwrites a filled value (corrections are A4).
     List roles get the values they do not have yet; where/when keep most specific first."""
@@ -283,8 +298,7 @@ def merge_into(target: Event, candidate: Event):
     # an uncertain photo type gives way to the type from the conversation
     if target.uncertain_type and not candidate.uncertain_type and candidate.event_type:
         target.event_type = candidate.event_type
-    seen = {turn.get("turn_id") for turn in target.human_turn}
-    target.human_turn.extend(t for t in candidate.human_turn if t.get("turn_id") not in seen)
+    add_turns(target, candidate)
     target.refresh_time()
 
 
@@ -308,6 +322,12 @@ class Timeline:
         time_sim = time_similarity(existing, candidate)
         if existing.has_time and candidate.has_time and time_sim <= TIME_VETO:
             return None
+        if (PHOTO_SAME_TIME_MIN and "photo" in (existing.source, candidate.source)
+                and existing.time_exact and candidate.time_exact
+                and abs(existing.start_min - candidate.start_min) <= PHOTO_SAME_TIME_MIN):
+            # the photo and the told activity at the same time are one event, whatever their labels
+            return max(LABEL_WEIGHT * self.label_similarity(existing, candidate) + TIME_WEIGHT * time_sim,
+                       MERGE_THRESHOLD)
         if (existing.time_exact and candidate.time_exact
                 and not same_label
                 and abs(existing.start_min - candidate.start_min) > SAME_START_TOLERANCE_MIN):
@@ -349,8 +369,7 @@ class Timeline:
             if value and value != getattr(target, role):
                 setattr(target, role, list(value) if isinstance(value, list) else value)
                 changed.append(role)
-        seen = {turn.get("turn_id") for turn in target.human_turn}
-        target.human_turn.extend(t for t in candidate.human_turn if t.get("turn_id") not in seen)
+        add_turns(target, candidate)
         target.refresh_time()
         return changed
 

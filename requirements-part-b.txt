@@ -1,5 +1,5 @@
-cltl.combot @ git+https://github.com/leolani/cltl-combot.git@d6a7cb79d062b99751764fe7e61e3870e7067daa
-emissor @ git+https://github.com/leolani/emissor.git@fe0a9c874fd5bcb7ccc3d5513a7c0dcef3726e03
+cltl.combot[external] @ git+https://github.com/leolani/cltl-combot.git@ref_scenarios
+emissor @ git+https://github.com/leolani/emissor@ref_scenarios
 kombu>=5.4,<6
 requests>=2.32,<3
 pillow>=11

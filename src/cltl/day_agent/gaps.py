@@ -8,9 +8,10 @@ Four kinds of gap:
 
 rank_gaps() orders them by priority, group_top_question() bundles the top gap with up to 2 similar gaps so one
 question covers several events, and question_for() turns that bundle into a question. Missing roles are asked with
-wording per group of event types (A3, ROLE_QUESTIONS), e.g. "Who did you have lunch with?" for a meal.
+wording per group of event types (A3, ROLE_QUESTIONS), e.g. "Who were you with for lunch?" for a meal.
 """
 
+import re
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -73,6 +74,8 @@ class Gap:
     duration_assumed: bool = False
     # missing_role only: the group of the event's type, which picks the wording of the question
     group: Optional[str] = None
+    # missing_role only: the event's label, which can pick a question for that activity (WHAT_QUESTIONS)
+    label: str = ""
 
 
 def group_of(event_type: str) -> str:
@@ -85,6 +88,9 @@ def required_roles(event_type: str) -> list:
 
 def is_empty(event: Event, role: str) -> bool:
     value = getattr(event, role)
+    if role == "what" and isinstance(value, list) and value:
+        # a generic word says no more than the label: the course days want the specific thing
+        return all(item.strip().lower() in GENERIC_WHAT for item in value)
     return value is None or value == [] or value == ""
 
 
@@ -138,7 +144,7 @@ def find_missing_roles(timeline: Timeline) -> list:
             if is_empty(event, role):
                 bonus = TIER_BONUS_MAX * (len(roles) - rank) / len(roles)
                 gaps.append(Gap("missing_role", [event_id], role, KIND_WEIGHTS["missing_role"] + bonus,
-                                group=group_of(event.event_type)))
+                                group=group_of(event.event_type), label=event.event_label or ""))
     return gaps
 
 
@@ -158,14 +164,16 @@ def group_top_question(gaps: list) -> list:
     if not gaps:
         return []
     top = gaps[0]
-    if top.kind not in GROUPABLE_KINDS:
+    if (top.kind not in GROUPABLE_KINDS or (top.group == "personal_care" and top.role == "with_what")
+            or (top.role == "what" and what_question(top.label))):
         return [top]
     group, seen = [top], set(top.event_ids)
     for gap in gaps[1:]:
         if len(group) >= MAX_GAPS_PER_QUESTION:
             break
         if (gap.kind == top.kind and gap.role == top.role and not seen & set(gap.event_ids)
-                and (top.kind != "missing_role" or gap.group == top.group)):
+                and (top.kind != "missing_role" or gap.group == top.group)
+                and not (gap.role == "what" and what_question(gap.label))):
             group.append(gap)
             seen.update(gap.event_ids)
     return group
@@ -185,7 +193,7 @@ def join_words(items: list) -> str:
 ROLE_QUESTIONS = {
     "meal": {
         "what": "What did you eat and drink for {labels}?",
-        "with_whom": "Who did you have {labels} with, or were you alone?",
+        "with_whom": "Who were you with for {labels}, or were you alone?",
         "with_what": "Did you use anything for {labels}, like a plate, a bowl, a mug or a lunch box?",
         "where": "Where did you have {labels}?",
     },
@@ -207,20 +215,65 @@ ROLE_QUESTIONS = {
     },
     "social": {
         "with_whom": "Who were you with during {labels}?",
-        "what": "What did you talk about or have during {labels}?",
+        "what": "About {labels}: what did you talk about, or eat or drink?",
         "with_what": "Did you use anything for {labels}, like your phone?",
         "where": "Where was {labels}?",
     },
     "activity": {
         "what": "What exactly did you do or get during {labels}?",
-        "with_what": "What did you use for {labels}?",
+        "with_what": "Did you use or bring anything for {labels}?",
         "where": "Where was {labels}?",
     },
     "personal_care": {
-        "with_what": "Did you use anything for {labels}, like an alarm, a towel or a toothbrush?",
+        "with_what": "Did you use anything for {labels}, like {examples}?",
         "where": "Where was {labels}?",
     },
 }
+# Personal care covers very different activities, so its with_what examples follow the event's label and each event
+# is asked on its own. First matching word stem wins.
+PERSONAL_CARE_EXAMPLES = [
+    (("sleep", "slept", "wake", "waking", "woke", "getting up", "get up", "got up", "bed", "nap", "alarm"),
+     "an alarm or your phone"),
+    (("shower", "bath", "wash", "brush", "teeth", "shav", "skin"), "a towel, shampoo or a toothbrush"),
+    (("dress", "cloth", "make", "hair"), "a mirror, a hairdryer or make-up"),
+]
+PERSONAL_CARE_DEFAULT_EXAMPLES = "an alarm, a towel or a toothbrush"
+
+
+def care_examples(label: str) -> str:
+    label = label.lower()
+    for words, examples in PERSONAL_CARE_EXAMPLES:
+        if any(word in label for word in words):
+            return examples
+    return PERSONAL_CARE_DEFAULT_EXAMPLES
+# A "what" that only repeats the kind of activity: still a gap, so the agent asks for the specific thing
+GENERIC_WHAT = {"movie", "a movie", "film", "a film", "dinner", "lunch", "breakfast", "brunch", "meal", "a meal",
+                "food", "snack", "snacks", "game", "games", "a game", "video game", "video games", "book", "a book",
+                "series", "show", "tv", "groceries", "shopping", "music", "drink", "drinks", "cooking"}
+# The "what" question for one activity, by words at the start of a word in its label; first match wins. These ask
+# for the specific thing the course days hold. Asked for one event at a time.
+WHAT_QUESTIONS = [
+    (("movie", "film", "cinema", "theater", "theatre"), "Which movie did you see?"),
+    (("series", "netflix", "tv", "television", "youtube"), "What did you watch?"),
+    (("game", "gaming", "playstation", "xbox", "gta"), "Which game did you play?"),
+    (("read", "book", "novel", "news"), "What were you reading?"),
+    (("listen", "music", "podcast", "concert"), "What did you listen to?"),
+    (("shop", "grocer", "supermarket", "market"), "What did you buy?"),
+    (("cook", "making dinner", "making lunch", "making breakfast", "prepar", "baking"),
+     "What did you cook?"),
+    (("clean", "tidy", "dish", "laundry", "vacuum"), "What did you clean or tidy up?"),
+    (("call", "phone", "messag", "chat", "text"), "About {labels}: what did you talk about?"),
+    (("meeting", "class", "lecture", "seminar", "project"), "About {labels}: what was it about?"),
+]
+
+
+def what_question(label: str) -> Optional[str]:
+    for words, question in WHAT_QUESTIONS:
+        if any(re.search(r"\b" + re.escape(word), label.lower()) for word in words):
+            return question
+    return None
+
+
 # Used when a role is not in ROLE_QUESTIONS for the group
 ROLE_TEMPLATES = {
     "what": "What did you have or do during {labels}?",
@@ -233,7 +286,7 @@ ROLE_TEMPLATES = {
 
 def role_question(role: str, group: str, labels: str) -> str:
     template = ROLE_QUESTIONS.get(group, {}).get(role) or ROLE_TEMPLATES.get(role, "Can you tell me more about {labels}?")
-    return template.format(labels=labels)
+    return template.format(labels=labels, examples=care_examples(labels))
 
 
 def question_for(gaps: list, timeline: Timeline) -> str:
@@ -253,4 +306,9 @@ def question_for(gaps: list, timeline: Timeline) -> str:
         return f"What time was {labels}?"
     if top.kind == "vague_when":
         return f"Do you remember what time {labels} {'was' if len(gaps) == 1 else 'were'}?"
+    if top.group == "meal":
+        # a meal label without its leading verb reads better in the meal questions
+        labels = re.sub(r"\b(?:eating|having|grabbing) (?:a |an |some )?", "", labels)
+    if top.role == "what" and len(gaps) == 1 and what_question(top.label):
+        return what_question(top.label).format(labels=labels)
     return role_question(top.role, top.group, labels)

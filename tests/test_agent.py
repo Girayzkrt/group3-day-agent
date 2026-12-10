@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from cltl.day_agent import agent as agent_module
 from cltl.day_agent.agent import DayAgent, event_from_slots, make_when
 
@@ -9,6 +11,13 @@ def slots(label, event_type="meal", start_time=None, how_long=None, part_of_day=
             "with_whom": [], "where": [], "start_time": start_time, "part_of_day": part_of_day, "how_long": how_long}
     base.update(lists)
     return base
+
+
+@pytest.fixture(autouse=True)
+def no_rough_day(monkeypatch):
+    """These tests check the gap questions themselves, right after the home answer. The rough-day round (morning,
+    afternoon, evening) would come first; it has its own tests in test_conversation_order.py."""
+    monkeypatch.setattr(agent_module, "ROUGH_DAY", False)
 
 
 class ScriptedExtractor:

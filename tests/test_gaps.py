@@ -164,7 +164,7 @@ def test_stretch_after_event_without_duration_asks_if_it_went_on():
 def test_role_question_wording_depends_on_the_type():
     timeline, _ = make_timeline(full("meal", "lunch", ["12:30"], with_whom=[]))
     assert question_for(group_top_question(rank_gaps(timeline)), timeline) == \
-        "Who did you have lunch with, or were you alone?"
+        "Who were you with for lunch, or were you alone?"
     timeline, _ = make_timeline(full("work", "the meeting", ["10:00"], with_whom=[]))
     assert question_for(group_top_question(rank_gaps(timeline)), timeline) == \
         "Who did you work with during the meeting, or were you alone?"

@@ -3,10 +3,23 @@ from dataclasses import dataclass
 import logging
 import math
 import os
+import re
 
 from .contracts import Level
 
 LOG = logging.getLogger(__name__)
+
+# What Whisper (ours or the platform's) writes for silence, a cough or the robot's own voice. Taken as an answer, each
+# one moves the agent to its next question, and the tester's real answer then lands on the wrong question. Spoken
+# input that is only one of these is ignored; typed text always counts.
+SILENCE_TRANSCRIPTS = {"", "you", "thank you", "thanks", "thank you very much", "thanks for watching",
+                       "thank you for watching", "bye", "so"}
+
+
+def is_silence(speech) -> bool:
+    if speech.source == "keyboard":
+        return False
+    return " ".join(re.findall(r"[a-z']+", speech.text.lower())) in SILENCE_TRANSCRIPTS
 
 
 @dataclass(frozen=True)
