@@ -1,0 +1,5352 @@
+{
+  "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+  "mode": "live",
+  "agent": "cltl.day_agent.robot_agent:RobotDayAgent",
+  "inputs": [
+    {
+      "signal_id": "0d3f3032-e036-450f-9865-47e8e5609178",
+      "kind": "photo",
+      "input": {
+        "photo_id": "0d3f3032-e036-450f-9865-47e8e5609178",
+        "event_label": "sharing coffee at a kitchen table",
+        "what": [
+          "wooden dining table",
+          "two ceramic mugs",
+          "small plate with cookies",
+          "golden retriever lying under the table",
+          "potted plant on counter",
+          "pineapple on counter",
+          "vintage wooden chairs with white cushions",
+          "candle in glass holder"
+        ],
+        "where": [
+          "kitchen-dining area",
+          "near large windows with greenery outside",
+          "dark blue cabinetry",
+          "wooden butcher block island"
+        ],
+        "people": [
+          {
+            "person_id": "0d3f3032-e036-450f-9865-47e8e5609178:p1",
+            "description": "the person on the left wearing a beige knitted sweater, blue jeans, and black socks, holding a white mug"
+          },
+          {
+            "person_id": "0d3f3032-e036-450f-9865-47e8e5609178:p2",
+            "description": "the person on the right wearing a dark grey sweater, cream trousers, and bare feet, holding a grey mug"
+          }
+        ],
+        "question": "Who is the person on the left wearing a beige knitted sweater, blue jeans, and black socks, holding a white mug?",
+        "target_person_id": "0d3f3032-e036-450f-9865-47e8e5609178:p1",
+        "when": []
+      },
+      "reply": {
+        "text": "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "outgoing": {
+        "id": "452ef9cd-fcf4-4c96-a848-c947d8211ab8",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "db203ad8-f266-5cd3-90ee-4b74bd07b1df",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "db203ad8-f266-5cd3-90ee-4b74bd07b1df",
+              "start": 0,
+              "stop": 91,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "H",
+              "i",
+              "!",
+              " ",
+              "I",
+              " ",
+              "w",
+              "o",
+              "u",
+              "l",
+              "d",
+              " ",
+              "l",
+              "i",
+              "k",
+              "e",
+              " ",
+              "t",
+              "o",
+              " ",
+              "h",
+              "e",
+              "a",
+              "r",
+              " ",
+              "a",
+              "b",
+              "o",
+              "u",
+              "t",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "d",
+              "a",
+              "y",
+              ".",
+              " ",
+              "Y",
+              "o",
+              "u",
+              " ",
+              "c",
+              "a",
+              "n",
+              " ",
+              "s",
+              "a",
+              "y",
+              " ",
+              "'",
+              "s",
+              "t",
+              "o",
+              "p",
+              "'",
+              " ",
+              "a",
+              "t",
+              " ",
+              "a",
+              "n",
+              "y",
+              " ",
+              "t",
+              "i",
+              "m",
+              "e",
+              ".",
+              " ",
+              "W",
+              "h",
+              "a",
+              "t",
+              " ",
+              "i",
+              "s",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "n",
+              "a",
+              "m",
+              "e",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818190044,
+              "end": 1796818190044
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "5f321142-6644-40c1-a36f-7ecf4b358108",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "db203ad8-f266-5cd3-90ee-4b74bd07b1df",
+                    "start": 0,
+                    "stop": 91,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818190044,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818190044,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "c786fd20-7b55-46dc-8b51-973f189429c2",
+      "kind": "photo",
+      "input": {
+        "photo_id": "c786fd20-7b55-46dc-8b51-973f189429c2",
+        "event_label": "receiving a book delivery",
+        "what": [
+          "open cardboard box containing two copies of 'De stille zee' by Marieke Moenen",
+          "wooden oval coffee table",
+          "green ceramic mug with beverage",
+          "lit candle in glass holder on woven tray",
+          "vase with pink and green hydrangeas",
+          "gray fabric sofa with blue and beige cushions and cream knit throw",
+          "bookshelf with books and potted plant in background",
+          "large window with outdoor greenery visible"
+        ],
+        "where": [
+          "living room",
+          "on patterned rug over hardwood floor"
+        ],
+        "people": [],
+        "question": "What’s the title of the book you just received?",
+        "target_person_id": null,
+        "when": []
+      },
+      "reply": {
+        "text": "",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true
+    },
+    {
+      "signal_id": "278fd74a-daa5-4678-ab94-a1d290df7066",
+      "kind": "turn",
+      "input": {
+        "turn_id": 1,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "My name is Marike.",
+        "text": "My name is Marita",
+        "score": 0.8211136385798454,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?"
+      },
+      "reply": {
+        "text": "Nice to meet you, Marita. Where do you live? The town and the country are enough.",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 34560,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 5760,
+          "container_id": "2470a5dc-0b3f-4c95-bca9-ff0f1baf60c7"
+        }
+      ],
+      "outgoing": {
+        "id": "7817763c-0315-436e-859d-0529ee08a337",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "d6f73456-2716-5b44-acfd-cedd07893915",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "d6f73456-2716-5b44-acfd-cedd07893915",
+              "start": 0,
+              "stop": 81,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "N",
+              "i",
+              "c",
+              "e",
+              " ",
+              "t",
+              "o",
+              " ",
+              "m",
+              "e",
+              "e",
+              "t",
+              " ",
+              "y",
+              "o",
+              "u",
+              ",",
+              " ",
+              "M",
+              "a",
+              "r",
+              "i",
+              "t",
+              "a",
+              ".",
+              " ",
+              "W",
+              "h",
+              "e",
+              "r",
+              "e",
+              " ",
+              "d",
+              "o",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "l",
+              "i",
+              "v",
+              "e",
+              "?",
+              " ",
+              "T",
+              "h",
+              "e",
+              " ",
+              "t",
+              "o",
+              "w",
+              "n",
+              " ",
+              "a",
+              "n",
+              "d",
+              " ",
+              "t",
+              "h",
+              "e",
+              " ",
+              "c",
+              "o",
+              "u",
+              "n",
+              "t",
+              "r",
+              "y",
+              " ",
+              "a",
+              "r",
+              "e",
+              " ",
+              "e",
+              "n",
+              "o",
+              "u",
+              "g",
+              "h",
+              "."
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818199911,
+              "end": 1796818199911
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "315ac9b8-062c-4fc6-bb8e-f1319069048b",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "d6f73456-2716-5b44-acfd-cedd07893915",
+                    "start": 0,
+                    "stop": 81,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818199911,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Nice to meet you, Marita. Where do you live? The town and the country are enough.",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818199911,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "b71c9dbe-fe08-426b-8585-11177b490c2c",
+      "kind": "turn",
+      "input": {
+        "turn_id": 2,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "I live in Nijmegen.",
+        "text": "I live in Nymaker, net...",
+        "score": 0.6770354874432087,
+        "level": "medium",
+        "source": "local_whisper",
+        "question": "Nice to meet you, Marita. Where do you live? The town and the country are enough."
+      },
+      "reply": {
+        "text": "Thank you. You showed me 2 photos, let's start with those. Tell me about your photo of sharing coffee at a kitchen table: when was that, and who was with you?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 33120,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 0,
+          "container_id": "ea017ba1-9eb8-440c-84f6-bbaa82cc67a3"
+        }
+      ],
+      "outgoing": {
+        "id": "92d1b4a5-6ea9-4678-a9b2-acb025307e8a",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "fdc96b8a-2bbd-5db0-b1cc-2b33a7a2061d",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "fdc96b8a-2bbd-5db0-b1cc-2b33a7a2061d",
+              "start": 0,
+              "stop": 158,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "T",
+              "h",
+              "a",
+              "n",
+              "k",
+              " ",
+              "y",
+              "o",
+              "u",
+              ".",
+              " ",
+              "Y",
+              "o",
+              "u",
+              " ",
+              "s",
+              "h",
+              "o",
+              "w",
+              "e",
+              "d",
+              " ",
+              "m",
+              "e",
+              " ",
+              "2",
+              " ",
+              "p",
+              "h",
+              "o",
+              "t",
+              "o",
+              "s",
+              ",",
+              " ",
+              "l",
+              "e",
+              "t",
+              "'",
+              "s",
+              " ",
+              "s",
+              "t",
+              "a",
+              "r",
+              "t",
+              " ",
+              "w",
+              "i",
+              "t",
+              "h",
+              " ",
+              "t",
+              "h",
+              "o",
+              "s",
+              "e",
+              ".",
+              " ",
+              "T",
+              "e",
+              "l",
+              "l",
+              " ",
+              "m",
+              "e",
+              " ",
+              "a",
+              "b",
+              "o",
+              "u",
+              "t",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "p",
+              "h",
+              "o",
+              "t",
+              "o",
+              " ",
+              "o",
+              "f",
+              " ",
+              "s",
+              "h",
+              "a",
+              "r",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              " ",
+              "a",
+              "t",
+              " ",
+              "a",
+              " ",
+              "k",
+              "i",
+              "t",
+              "c",
+              "h",
+              "e",
+              "n",
+              " ",
+              "t",
+              "a",
+              "b",
+              "l",
+              "e",
+              ":",
+              " ",
+              "w",
+              "h",
+              "e",
+              "n",
+              " ",
+              "w",
+              "a",
+              "s",
+              " ",
+              "t",
+              "h",
+              "a",
+              "t",
+              ",",
+              " ",
+              "a",
+              "n",
+              "d",
+              " ",
+              "w",
+              "h",
+              "o",
+              " ",
+              "w",
+              "a",
+              "s",
+              " ",
+              "w",
+              "i",
+              "t",
+              "h",
+              " ",
+              "y",
+              "o",
+              "u",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818209260,
+              "end": 1796818209260
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "a20b5cd3-56e8-4c9a-9df8-a34bf314fba1",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "fdc96b8a-2bbd-5db0-b1cc-2b33a7a2061d",
+                    "start": 0,
+                    "stop": 158,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818209260,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Thank you. You showed me 2 photos, let's start with those. Tell me about your photo of sharing coffee at a kitchen table: when was that, and who was with you?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818209260,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "7888d006-969b-4b3f-bfec-487218f2069b",
+      "kind": "turn",
+      "input": {
+        "turn_id": 3,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "Yeah, it was at 10.20\n and I was with my neighbor",
+        "text": "Yeah, it was at 10.20 and I was with my neighbor",
+        "score": 0.8815412595868111,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "Thank you. You showed me 2 photos, let's start with those. Tell me about your photo of sharing coffee at a kitchen table: when was that, and who was with you?"
+      },
+      "reply": {
+        "text": "Tell me about your photo of receiving a book delivery: when was that, and who was with you?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 83040,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 10080,
+          "container_id": "a402cddf-5393-486c-b82f-cd4b85bd20db"
+        }
+      ],
+      "outgoing": {
+        "id": "370f2b10-d56a-4757-9704-f483187d07ef",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "e01eb83a-4e99-5dd8-86c7-b0bd25e547f6",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "e01eb83a-4e99-5dd8-86c7-b0bd25e547f6",
+              "start": 0,
+              "stop": 91,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "T",
+              "e",
+              "l",
+              "l",
+              " ",
+              "m",
+              "e",
+              " ",
+              "a",
+              "b",
+              "o",
+              "u",
+              "t",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "p",
+              "h",
+              "o",
+              "t",
+              "o",
+              " ",
+              "o",
+              "f",
+              " ",
+              "r",
+              "e",
+              "c",
+              "e",
+              "i",
+              "v",
+              "i",
+              "n",
+              "g",
+              " ",
+              "a",
+              " ",
+              "b",
+              "o",
+              "o",
+              "k",
+              " ",
+              "d",
+              "e",
+              "l",
+              "i",
+              "v",
+              "e",
+              "r",
+              "y",
+              ":",
+              " ",
+              "w",
+              "h",
+              "e",
+              "n",
+              " ",
+              "w",
+              "a",
+              "s",
+              " ",
+              "t",
+              "h",
+              "a",
+              "t",
+              ",",
+              " ",
+              "a",
+              "n",
+              "d",
+              " ",
+              "w",
+              "h",
+              "o",
+              " ",
+              "w",
+              "a",
+              "s",
+              " ",
+              "w",
+              "i",
+              "t",
+              "h",
+              " ",
+              "y",
+              "o",
+              "u",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818231496,
+              "end": 1796818231496
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "efdfa4c7-c9d0-47eb-8aad-535f6f910cfb",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "e01eb83a-4e99-5dd8-86c7-b0bd25e547f6",
+                    "start": 0,
+                    "stop": 91,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818231496,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Tell me about your photo of receiving a book delivery: when was that, and who was with you?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818231496,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "78be67d1-881e-4f5a-a525-cad5e48b0ea3",
+      "kind": "turn",
+      "input": {
+        "turn_id": 4,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "Yoke who",
+        "text": "Okay",
+        "score": 0.15658923983573914,
+        "level": "low",
+        "source": "local_whisper",
+        "question": "Tell me about your photo of receiving a book delivery: when was that, and who was with you?"
+      },
+      "reply": {
+        "text": "Thank you! Now the rest of your day, briefly. Tell me about your morning: when did you get up, and what did you do until lunch?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 106080,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 84960,
+          "container_id": "a402cddf-5393-486c-b82f-cd4b85bd20db"
+        }
+      ],
+      "outgoing": {
+        "id": "1c1557d4-d423-4b1f-9992-3d399c10e248",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "63b7979b-c763-5ac8-a570-8f25b114ed51",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "63b7979b-c763-5ac8-a570-8f25b114ed51",
+              "start": 0,
+              "stop": 127,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "T",
+              "h",
+              "a",
+              "n",
+              "k",
+              " ",
+              "y",
+              "o",
+              "u",
+              "!",
+              " ",
+              "N",
+              "o",
+              "w",
+              " ",
+              "t",
+              "h",
+              "e",
+              " ",
+              "r",
+              "e",
+              "s",
+              "t",
+              " ",
+              "o",
+              "f",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "d",
+              "a",
+              "y",
+              ",",
+              " ",
+              "b",
+              "r",
+              "i",
+              "e",
+              "f",
+              "l",
+              "y",
+              ".",
+              " ",
+              "T",
+              "e",
+              "l",
+              "l",
+              " ",
+              "m",
+              "e",
+              " ",
+              "a",
+              "b",
+              "o",
+              "u",
+              "t",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "m",
+              "o",
+              "r",
+              "n",
+              "i",
+              "n",
+              "g",
+              ":",
+              " ",
+              "w",
+              "h",
+              "e",
+              "n",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "g",
+              "e",
+              "t",
+              " ",
+              "u",
+              "p",
+              ",",
+              " ",
+              "a",
+              "n",
+              "d",
+              " ",
+              "w",
+              "h",
+              "a",
+              "t",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "d",
+              "o",
+              " ",
+              "u",
+              "n",
+              "t",
+              "i",
+              "l",
+              " ",
+              "l",
+              "u",
+              "n",
+              "c",
+              "h",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818234294,
+              "end": 1796818234294
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "f2ea6665-e40d-4331-8fb3-3c5857984950",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "63b7979b-c763-5ac8-a570-8f25b114ed51",
+                    "start": 0,
+                    "stop": 127,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818234294,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Thank you! Now the rest of your day, briefly. Tell me about your morning: when did you get up, and what did you do until lunch?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818234294,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "24bbf1cd-b849-4101-88fb-049652265e9c",
+      "kind": "turn",
+      "input": {
+        "turn_id": 5,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "brought me my dish back.",
+        "text": "brought me my dish back.",
+        "score": 0.8702684283256531,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "Thank you! Now the rest of your day, briefly. Tell me about your morning: when did you get up, and what did you do until lunch?"
+      },
+      "reply": {
+        "text": "And your afternoon: what did you do, and at what times?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 132480,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 106560,
+          "container_id": "a402cddf-5393-486c-b82f-cd4b85bd20db"
+        }
+      ],
+      "outgoing": {
+        "id": "4f49c898-04a8-4e63-83d3-97eb4e6aae75",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "ee4f7350-36c0-5565-bab8-bba7e82b0da9",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "ee4f7350-36c0-5565-bab8-bba7e82b0da9",
+              "start": 0,
+              "stop": 55,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "A",
+              "n",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "a",
+              "f",
+              "t",
+              "e",
+              "r",
+              "n",
+              "o",
+              "o",
+              "n",
+              ":",
+              " ",
+              "w",
+              "h",
+              "a",
+              "t",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "d",
+              "o",
+              ",",
+              " ",
+              "a",
+              "n",
+              "d",
+              " ",
+              "a",
+              "t",
+              " ",
+              "w",
+              "h",
+              "a",
+              "t",
+              " ",
+              "t",
+              "i",
+              "m",
+              "e",
+              "s",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818237047,
+              "end": 1796818237047
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "f7991a3f-8f00-4d90-8dfa-6813923caa63",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "ee4f7350-36c0-5565-bab8-bba7e82b0da9",
+                    "start": 0,
+                    "stop": 55,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818237047,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "And your afternoon: what did you do, and at what times?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818237047,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "354766a3-061a-466b-9b05-b04a6a98c9a1",
+      "kind": "turn",
+      "input": {
+        "turn_id": 6,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "and we were having coffee",
+        "text": "and we were having coffee.",
+        "score": 0.8986753582954407,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "And your afternoon: what did you do, and at what times?"
+      },
+      "reply": {
+        "text": "And your evening, until you went to bed?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 157920,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 132960,
+          "container_id": "a402cddf-5393-486c-b82f-cd4b85bd20db"
+        }
+      ],
+      "outgoing": {
+        "id": "d52485ef-7c09-4bf3-9055-3297663b2016",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "b40c425c-dee1-5c01-b0c9-d04e05f57552",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "b40c425c-dee1-5c01-b0c9-d04e05f57552",
+              "start": 0,
+              "stop": 40,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "A",
+              "n",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "e",
+              "v",
+              "e",
+              "n",
+              "i",
+              "n",
+              "g",
+              ",",
+              " ",
+              "u",
+              "n",
+              "t",
+              "i",
+              "l",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "w",
+              "e",
+              "n",
+              "t",
+              " ",
+              "t",
+              "o",
+              " ",
+              "b",
+              "e",
+              "d",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818239734,
+              "end": 1796818239734
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "be056617-00c8-4eb1-8c70-5e95de52844a",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "b40c425c-dee1-5c01-b0c9-d04e05f57552",
+                    "start": 0,
+                    "stop": 40,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818239734,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "And your evening, until you went to bed?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818239734,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "244ec902-fb67-4c58-91e2-37244c97ede1",
+      "kind": "turn",
+      "input": {
+        "turn_id": 7,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "So, the second photo was from around 2 o'clock when a",
+        "text": "So the second photo was from around 2 o'clock when a",
+        "score": 0.8526754379272461,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "And your evening, until you went to bed?"
+      },
+      "reply": {
+        "text": "What time was brought my dish back?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 88800,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 20160,
+          "container_id": "6d92d8c2-d843-451c-8310-561f7e062b8e"
+        }
+      ],
+      "outgoing": {
+        "id": "b7578c7f-4cad-4fa8-b83b-47a9332e3d5a",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "543aba70-c019-5991-b8a5-352c2b4215bc",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "543aba70-c019-5991-b8a5-352c2b4215bc",
+              "start": 0,
+              "stop": 35,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "W",
+              "h",
+              "a",
+              "t",
+              " ",
+              "t",
+              "i",
+              "m",
+              "e",
+              " ",
+              "w",
+              "a",
+              "s",
+              " ",
+              "b",
+              "r",
+              "o",
+              "u",
+              "g",
+              "h",
+              "t",
+              " ",
+              "m",
+              "y",
+              " ",
+              "d",
+              "i",
+              "s",
+              "h",
+              " ",
+              "b",
+              "a",
+              "c",
+              "k",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818255026,
+              "end": 1796818255026
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "b51cb957-8428-4d0d-8d43-17c6e0dc2b13",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "543aba70-c019-5991-b8a5-352c2b4215bc",
+                    "start": 0,
+                    "stop": 35,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818255026,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "What time was brought my dish back?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818255026,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "e786f97b-5778-4773-b111-c10793660ec4",
+      "kind": "turn",
+      "input": {
+        "turn_id": 8,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "brought me the first person",
+        "text": "This one brought me the first...",
+        "score": 0.7285397325952848,
+        "level": "medium",
+        "source": "local_whisper",
+        "question": "What time was brought my dish back?"
+      },
+      "reply": {
+        "text": "When did sharing coffee at a kitchen table end, and what did you do after that?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 119520,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 93120,
+          "container_id": "6d92d8c2-d843-451c-8310-561f7e062b8e"
+        }
+      ],
+      "outgoing": {
+        "id": "d49de098-d862-45d9-ba37-3c2df529386d",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "b8a658ca-94f2-5db0-adb5-75a4c165a89b",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "b8a658ca-94f2-5db0-adb5-75a4c165a89b",
+              "start": 0,
+              "stop": 79,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "W",
+              "h",
+              "e",
+              "n",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "s",
+              "h",
+              "a",
+              "r",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              " ",
+              "a",
+              "t",
+              " ",
+              "a",
+              " ",
+              "k",
+              "i",
+              "t",
+              "c",
+              "h",
+              "e",
+              "n",
+              " ",
+              "t",
+              "a",
+              "b",
+              "l",
+              "e",
+              " ",
+              "e",
+              "n",
+              "d",
+              ",",
+              " ",
+              "a",
+              "n",
+              "d",
+              " ",
+              "w",
+              "h",
+              "a",
+              "t",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "d",
+              "o",
+              " ",
+              "a",
+              "f",
+              "t",
+              "e",
+              "r",
+              " ",
+              "t",
+              "h",
+              "a",
+              "t",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818257722,
+              "end": 1796818257722
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "53255fca-8798-478f-b78c-0ea1a3d62191",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "b8a658ca-94f2-5db0-adb5-75a4c165a89b",
+                    "start": 0,
+                    "stop": 79,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818257722,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "When did sharing coffee at a kitchen table end, and what did you do after that?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818257722,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "b0eab0c5-6777-470f-9d4d-4e3ecffc98a5",
+      "kind": "turn",
+      "input": {
+        "turn_id": 9,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "of",
+        "text": "of",
+        "score": 0.5295222401618958,
+        "level": "medium",
+        "source": "local_whisper",
+        "question": "When did sharing coffee at a kitchen table end, and what did you do after that?"
+      },
+      "reply": {
+        "text": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 134880,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 120000,
+          "container_id": "6d92d8c2-d843-451c-8310-561f7e062b8e"
+        }
+      ],
+      "outgoing": {
+        "id": "a8177296-84e7-443f-ac3f-1b3dfca9ab03",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "151801cc-467a-517f-b15a-291e3684f660",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "151801cc-467a-517f-b15a-291e3684f660",
+              "start": 0,
+              "stop": 132,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "S",
+              "h",
+              "a",
+              "r",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              " ",
+              "a",
+              "t",
+              " ",
+              "a",
+              " ",
+              "k",
+              "i",
+              "t",
+              "c",
+              "h",
+              "e",
+              "n",
+              " ",
+              "t",
+              "a",
+              "b",
+              "l",
+              "e",
+              " ",
+              "i",
+              "n",
+              " ",
+              "k",
+              "i",
+              "t",
+              "c",
+              "h",
+              "e",
+              "n",
+              "-",
+              "d",
+              "i",
+              "n",
+              "i",
+              "n",
+              "g",
+              " ",
+              "a",
+              "r",
+              "e",
+              "a",
+              ".",
+              " ",
+              "A",
+              "n",
+              "d",
+              " ",
+              "w",
+              "h",
+              "a",
+              "t",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "d",
+              "o",
+              " ",
+              "a",
+              "f",
+              "t",
+              "e",
+              "r",
+              " ",
+              "s",
+              "h",
+              "a",
+              "r",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              " ",
+              "a",
+              "t",
+              " ",
+              "a",
+              " ",
+              "k",
+              "i",
+              "t",
+              "c",
+              "h",
+              "e",
+              "n",
+              " ",
+              "t",
+              "a",
+              "b",
+              "l",
+              "e",
+              ",",
+              " ",
+              "a",
+              "r",
+              "o",
+              "u",
+              "n",
+              "d",
+              " ",
+              "1",
+              "0",
+              ":",
+              "5",
+              "0",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818260923,
+              "end": 1796818260923
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "5024871f-f889-4627-92a8-b6eae92c0095",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "151801cc-467a-517f-b15a-291e3684f660",
+                    "start": 0,
+                    "stop": 132,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818260923,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818260924,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "41e13d80-7e8a-43aa-8b7f-bc524e9097e2",
+      "kind": "turn",
+      "input": {
+        "turn_id": 10,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "of my translation.",
+        "text": "of my translation.",
+        "score": 0.702910860379537,
+        "level": "medium",
+        "source": "local_whisper",
+        "question": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?"
+      },
+      "reply": {
+        "text": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 146400,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 135360,
+          "container_id": "6d92d8c2-d843-451c-8310-561f7e062b8e"
+        }
+      ],
+      "outgoing": {
+        "id": "22611305-9d3e-4cc3-a85c-8c9521cd7c17",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "c37499c8-0c6a-5202-9ab2-023652e4a45f",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "c37499c8-0c6a-5202-9ab2-023652e4a45f",
+              "start": 0,
+              "stop": 89,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "B",
+              "r",
+              "o",
+              "u",
+              "g",
+              "h",
+              "t",
+              " ",
+              "m",
+              "y",
+              " ",
+              "d",
+              "i",
+              "s",
+              "h",
+              " ",
+              "b",
+              "a",
+              "c",
+              "k",
+              " ",
+              "i",
+              "n",
+              " ",
+              "k",
+              "i",
+              "t",
+              "c",
+              "h",
+              "e",
+              "n",
+              "-",
+              "d",
+              "i",
+              "n",
+              "i",
+              "n",
+              "g",
+              " ",
+              "a",
+              "r",
+              "e",
+              "a",
+              ".",
+              " ",
+              "D",
+              "o",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "r",
+              "e",
+              "m",
+              "e",
+              "m",
+              "b",
+              "e",
+              "r",
+              " ",
+              "w",
+              "h",
+              "a",
+              "t",
+              " ",
+              "t",
+              "i",
+              "m",
+              "e",
+              " ",
+              "h",
+              "a",
+              "v",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              " ",
+              "w",
+              "a",
+              "s",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818266224,
+              "end": 1796818266224
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "51b2cfbb-5e9c-40f4-a393-0acbe43dacd5",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "c37499c8-0c6a-5202-9ab2-023652e4a45f",
+                    "start": 0,
+                    "stop": 89,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818266224,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818266224,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "afc3912c-84c1-4d23-9956-ff3ae864b3bb",
+      "kind": "turn",
+      "input": {
+        "turn_id": 11,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "So the having coffee was 1020. And afterwards, I have scrolled",
+        "text": "So the having coffee was 10, 20 and afterwards I have scrolled",
+        "score": 0.8139687106013298,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?"
+      },
+      "reply": {
+        "text": "Did you use anything for brought my dish back, like an alarm, a towel or a toothbrush?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 113760,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 31200,
+          "container_id": "5e1291e6-892e-4d12-94ac-bbe8325539b9"
+        }
+      ],
+      "outgoing": {
+        "id": "873ca058-e9c1-4db3-b9bc-9024c88d86b0",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "f7cc6a67-e6df-500f-9b07-5b3c96856df4",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "f7cc6a67-e6df-500f-9b07-5b3c96856df4",
+              "start": 0,
+              "stop": 86,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "D",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "u",
+              "s",
+              "e",
+              " ",
+              "a",
+              "n",
+              "y",
+              "t",
+              "h",
+              "i",
+              "n",
+              "g",
+              " ",
+              "f",
+              "o",
+              "r",
+              " ",
+              "b",
+              "r",
+              "o",
+              "u",
+              "g",
+              "h",
+              "t",
+              " ",
+              "m",
+              "y",
+              " ",
+              "d",
+              "i",
+              "s",
+              "h",
+              " ",
+              "b",
+              "a",
+              "c",
+              "k",
+              ",",
+              " ",
+              "l",
+              "i",
+              "k",
+              "e",
+              " ",
+              "a",
+              "n",
+              " ",
+              "a",
+              "l",
+              "a",
+              "r",
+              "m",
+              ",",
+              " ",
+              "a",
+              " ",
+              "t",
+              "o",
+              "w",
+              "e",
+              "l",
+              " ",
+              "o",
+              "r",
+              " ",
+              "a",
+              " ",
+              "t",
+              "o",
+              "o",
+              "t",
+              "h",
+              "b",
+              "r",
+              "u",
+              "s",
+              "h",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818293249,
+              "end": 1796818293249
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "b90f42e0-ecc4-45f7-816e-a35c8c60eadb",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "f7cc6a67-e6df-500f-9b07-5b3c96856df4",
+                    "start": 0,
+                    "stop": 86,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818293249,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Did you use anything for brought my dish back, like an alarm, a towel or a toothbrush?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818293249,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "25e0f5c4-72e2-4d99-8289-474a4a599edb",
+      "kind": "turn",
+      "input": {
+        "turn_id": 12,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "on social media.",
+        "text": "on social media.",
+        "score": 0.7428563336531321,
+        "level": "medium",
+        "source": "local_whisper",
+        "question": "Did you use anything for brought my dish back, like an alarm, a towel or a toothbrush?"
+      },
+      "reply": {
+        "text": "Did you use anything for having coffee, like your phone?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 132960,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 114240,
+          "container_id": "5e1291e6-892e-4d12-94ac-bbe8325539b9"
+        }
+      ],
+      "outgoing": {
+        "id": "2cf683dc-fff0-4095-8de7-8c8784812a4b",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "9118541c-f402-5908-856d-5e8c346d5528",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "9118541c-f402-5908-856d-5e8c346d5528",
+              "start": 0,
+              "stop": 56,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "D",
+              "i",
+              "d",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "u",
+              "s",
+              "e",
+              " ",
+              "a",
+              "n",
+              "y",
+              "t",
+              "h",
+              "i",
+              "n",
+              "g",
+              " ",
+              "f",
+              "o",
+              "r",
+              " ",
+              "h",
+              "a",
+              "v",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              ",",
+              " ",
+              "l",
+              "i",
+              "k",
+              "e",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "p",
+              "h",
+              "o",
+              "n",
+              "e",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818294065,
+              "end": 1796818294065
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "ecb5e8a4-6487-477f-b7a4-711d9f1ab1f7",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "9118541c-f402-5908-856d-5e8c346d5528",
+                    "start": 0,
+                    "stop": 56,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818294065,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Did you use anything for having coffee, like your phone?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818294065,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "663e5d41-3424-467e-a1b4-25cf259479fd",
+      "kind": "turn",
+      "input": {
+        "turn_id": 13,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "I checked Instagram",
+        "text": "Check the Instagram and...",
+        "score": 0.5915712229907513,
+        "level": "medium",
+        "source": "local_whisper",
+        "question": "Did you use anything for having coffee, like your phone?"
+      },
+      "reply": {
+        "text": "Where was having coffee?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 154080,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 133440,
+          "container_id": "5e1291e6-892e-4d12-94ac-bbe8325539b9"
+        }
+      ],
+      "outgoing": {
+        "id": "6626a1c3-9a5e-4bfb-ad01-ec3ce8c9d343",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "74196ffc-5b76-5573-8142-46b6133dc0a5",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "74196ffc-5b76-5573-8142-46b6133dc0a5",
+              "start": 0,
+              "stop": 24,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "W",
+              "h",
+              "e",
+              "r",
+              "e",
+              " ",
+              "w",
+              "a",
+              "s",
+              " ",
+              "h",
+              "a",
+              "v",
+              "i",
+              "n",
+              "g",
+              " ",
+              "c",
+              "o",
+              "f",
+              "f",
+              "e",
+              "e",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818300424,
+              "end": 1796818300424
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "7b285304-058d-4fc3-bcf2-a89582512acb",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "74196ffc-5b76-5573-8142-46b6133dc0a5",
+                    "start": 0,
+                    "stop": 24,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818300424,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Where was having coffee?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818300424,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "c631c287-e1fc-45d5-a5df-0d9b18270cbc",
+      "kind": "turn",
+      "input": {
+        "turn_id": 14,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "We were having coffee in",
+        "text": "We were having coffee in the",
+        "score": 0.8497528235117594,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "Where was having coffee?"
+      },
+      "reply": {
+        "text": "Is there anything else you did today that we have not talked about yet?",
+        "photo_id": null,
+        "person_id": null,
+        "finished": false
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 43680,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 12480,
+          "container_id": "948ab3b4-4422-4812-9cd4-98936300ad7d"
+        }
+      ],
+      "outgoing": {
+        "id": "870962d1-f219-4c64-9e0a-4da83208782e",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "813c5b0d-cd8d-5f5d-980c-47c6cd661bed",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "813c5b0d-cd8d-5f5d-980c-47c6cd661bed",
+              "start": 0,
+              "stop": 71,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "I",
+              "s",
+              " ",
+              "t",
+              "h",
+              "e",
+              "r",
+              "e",
+              " ",
+              "a",
+              "n",
+              "y",
+              "t",
+              "h",
+              "i",
+              "n",
+              "g",
+              " ",
+              "e",
+              "l",
+              "s",
+              "e",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "d",
+              "i",
+              "d",
+              " ",
+              "t",
+              "o",
+              "d",
+              "a",
+              "y",
+              " ",
+              "t",
+              "h",
+              "a",
+              "t",
+              " ",
+              "w",
+              "e",
+              " ",
+              "h",
+              "a",
+              "v",
+              "e",
+              " ",
+              "n",
+              "o",
+              "t",
+              " ",
+              "t",
+              "a",
+              "l",
+              "k",
+              "e",
+              "d",
+              " ",
+              "a",
+              "b",
+              "o",
+              "u",
+              "t",
+              " ",
+              "y",
+              "e",
+              "t",
+              "?"
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818312405,
+              "end": 1796818312405
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "df668a8c-8003-46a3-8b81-490dc0381b5c",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "813c5b0d-cd8d-5f5d-980c-47c6cd661bed",
+                    "start": 0,
+                    "stop": 71,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818312405,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Is there anything else you did today that we have not talked about yet?",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818312405,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    },
+    {
+      "signal_id": "8be3b523-2ed2-44fc-9b36-00867e92d156",
+      "kind": "turn",
+      "input": {
+        "turn_id": 15,
+        "photo_id": null,
+        "person_id": null,
+        "original_text": "the dining table in my",
+        "text": "the dining table in my",
+        "score": 0.8026095747947692,
+        "level": "high",
+        "source": "local_whisper",
+        "question": "Is there anything else you did today that we have not talked about yet?"
+      },
+      "reply": {
+        "text": "Thank you for telling me about your day, Marita! I noted 5 activities, from 10:20 to 10:20.",
+        "photo_id": null,
+        "person_id": null,
+        "finished": true
+      },
+      "published": true,
+      "audio_segments": [
+        {
+          "@type": "Index",
+          "stop": 75360,
+          "@context": {
+            "Index": "https://emissor.org#Index",
+            "id": "@id",
+            "start": "https://emissor.org#start",
+            "stop": "https://emissor.org#stop",
+            "container_id": {
+              "@id": "https://emissor.org#container_id",
+              "@type": "@id"
+            }
+          },
+          "start": 44160,
+          "container_id": "948ab3b4-4422-4812-9cd4-98936300ad7d"
+        }
+      ],
+      "outgoing": {
+        "id": "39f37aec-a0e8-4f38-b809-4a4c1c96cc9e",
+        "payload": {
+          "type": "TextSignalEvent",
+          "modality": "TEXT",
+          "signal": {
+            "@context": {
+              "TextSignal": "https://emissor.org#TextSignal",
+              "id": "@id",
+              "text": "https://emissor.org#text",
+              "modality": "https://emissor.org#modality",
+              "time": "https://emissor.org#time",
+              "files": "https://emissor.org#files",
+              "mentions": "https://emissor.org#mentions",
+              "seq": "https://emissor.org#seq",
+              "ruler": "https://emissor.org#ruler"
+            },
+            "@type": "TextSignal",
+            "id": "619d4018-eeb9-52de-82f3-8a1a992ca570",
+            "ruler": {
+              "@context": {
+                "Index": "https://emissor.org#Index",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "stop": "https://emissor.org#stop",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "Index",
+              "container_id": "619d4018-eeb9-52de-82f3-8a1a992ca570",
+              "start": 0,
+              "stop": 91,
+              "_py_type": "emissor.representation.container-Index"
+            },
+            "seq": [
+              "T",
+              "h",
+              "a",
+              "n",
+              "k",
+              " ",
+              "y",
+              "o",
+              "u",
+              " ",
+              "f",
+              "o",
+              "r",
+              " ",
+              "t",
+              "e",
+              "l",
+              "l",
+              "i",
+              "n",
+              "g",
+              " ",
+              "m",
+              "e",
+              " ",
+              "a",
+              "b",
+              "o",
+              "u",
+              "t",
+              " ",
+              "y",
+              "o",
+              "u",
+              "r",
+              " ",
+              "d",
+              "a",
+              "y",
+              ",",
+              " ",
+              "M",
+              "a",
+              "r",
+              "i",
+              "t",
+              "a",
+              "!",
+              " ",
+              "I",
+              " ",
+              "n",
+              "o",
+              "t",
+              "e",
+              "d",
+              " ",
+              "5",
+              " ",
+              "a",
+              "c",
+              "t",
+              "i",
+              "v",
+              "i",
+              "t",
+              "i",
+              "e",
+              "s",
+              ",",
+              " ",
+              "f",
+              "r",
+              "o",
+              "m",
+              " ",
+              "1",
+              "0",
+              ":",
+              "2",
+              "0",
+              " ",
+              "t",
+              "o",
+              " ",
+              "1",
+              "0",
+              ":",
+              "2",
+              "0",
+              "."
+            ],
+            "modality": "TEXT",
+            "time": {
+              "@context": {
+                "TemporalRuler": "https://emissor.org#TemporalRuler",
+                "id": "@id",
+                "start": "https://emissor.org#start",
+                "end": "https://emissor.org#end",
+                "container_id": {
+                  "@id": "https://emissor.org#container_id",
+                  "@type": "@id"
+                }
+              },
+              "@type": "TemporalRuler",
+              "container_id": "700f6295-b3b3-4582-bc67-14f583adc9e2",
+              "start": 1796818315296,
+              "end": 1796818315296
+            },
+            "files": [],
+            "mentions": [
+              {
+                "@context": {
+                  "Mention": "https://emissor.org#Mention",
+                  "id": "@id",
+                  "segment": "https://emissor.org#segment",
+                  "annotations": "https://emissor.org#annotations"
+                },
+                "@type": "Mention",
+                "id": "2f21e9ed-cda9-4c93-8021-96eb79e78bcf",
+                "segment": [
+                  {
+                    "@context": {
+                      "Index": "https://emissor.org#Index",
+                      "id": "@id",
+                      "start": "https://emissor.org#start",
+                      "stop": "https://emissor.org#stop",
+                      "container_id": {
+                        "@id": "https://emissor.org#container_id",
+                        "@type": "@id"
+                      }
+                    },
+                    "@type": "Index",
+                    "container_id": "619d4018-eeb9-52de-82f3-8a1a992ca570",
+                    "start": 0,
+                    "stop": 91,
+                    "_py_type": "emissor.representation.container-Index"
+                  }
+                ],
+                "annotations": [
+                  {
+                    "@context": {
+                      "Annotation": "https://emissor.org#Annotation",
+                      "id": "@id",
+                      "type": "https://emissor.org#type",
+                      "value": "https://emissor.org#value",
+                      "source": "https://emissor.org#source",
+                      "timestamp": "https://emissor.org#timestamp"
+                    },
+                    "@type": "Annotation",
+                    "type": "ConversationalAgent",
+                    "value": "LEOLANI",
+                    "source": "LEOLANI",
+                    "timestamp": 1796818315296,
+                    "_py_type": "emissor.representation.scenario-Annotation"
+                  }
+                ]
+              }
+            ],
+            "text": "Thank you for telling me about your day, Marita! I noted 5 activities, from 10:20 to 10:20.",
+            "_py_type": "emissor.representation.scenario-TextSignal"
+          },
+          "_py_type": "cltl.combot.event.emissor-TextSignalEvent"
+        },
+        "metadata": {
+          "timestamp": 1796818315296,
+          "offset": -1,
+          "topic": "",
+          "tenant": "group3",
+          "scenario_id": "700f6295-b3b3-4582-bc67-14f583adc9e2"
+        }
+      }
+    }
+  ],
+  "reply": {
+    "text": "Thank you for telling me about your day, Marita! I noted 5 activities, from 10:20 to 10:20.",
+    "photo_id": null,
+    "person_id": null,
+    "finished": true
+  },
+  "day": {
+    "event1": {
+      "event_type": "social",
+      "event_label": "sharing coffee at a kitchen table",
+      "who": [
+        "Marita"
+      ],
+      "what": [
+        "two ceramic mugs",
+        "small plate with cookies",
+        "vintage wooden chairs with white cushions",
+        "candle in glass holder",
+        "coffee"
+      ],
+      "description": "sharing coffee at a kitchen table",
+      "human_turn": [
+        {
+          "turn_id": 6,
+          "utterance": "Yeah, it was at 10.20 and I was with my neighbor"
+        },
+        {
+          "turn_id": 18,
+          "utterance": "of"
+        },
+        {
+          "turn_id": 20,
+          "utterance": "of my translation."
+        },
+        {
+          "turn_id": 22,
+          "utterance": "So the having coffee was 10, 20 and afterwards I have scrolled"
+        }
+      ],
+      "where": [
+        "kitchen-dining area",
+        "near large windows with greenery outside",
+        "kitchen table",
+        "kitchen",
+        "house",
+        "Nymager, net",
+        "Denmark",
+        "Nymarken, Norway",
+        "World",
+        "net",
+        "Europe"
+      ],
+      "when": [
+        "10:20",
+        "twenty past ten",
+        "10 o'clock",
+        "in the morning",
+        "morning"
+      ],
+      "how_long": null,
+      "with_what": [
+        "kitchen table"
+      ],
+      "with_whom": [
+        "neighbor"
+      ],
+      "agent_turn": [
+        {
+          "turn_id": 5,
+          "utterance": "Thank you. You showed me 2 photos, let's start with those. Tell me about your photo of sharing coffee at a kitchen table: when was that, and who was with you?"
+        },
+        {
+          "turn_id": 17,
+          "utterance": "When did sharing coffee at a kitchen table end, and what did you do after that?"
+        },
+        {
+          "turn_id": 19,
+          "utterance": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?"
+        },
+        {
+          "turn_id": 21,
+          "utterance": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?"
+        }
+      ]
+    },
+    "event2": {
+      "event_type": "leisure",
+      "event_label": "scrolling",
+      "who": [
+        "Marita"
+      ],
+      "what": [
+        "scrolling",
+        "Instagram"
+      ],
+      "description": "spent time scrolling through something",
+      "human_turn": [
+        {
+          "turn_id": 22,
+          "utterance": "So the having coffee was 10, 20 and afterwards I have scrolled"
+        },
+        {
+          "turn_id": 26,
+          "utterance": "Check the Instagram and..."
+        }
+      ],
+      "where": [
+        "kitchen-dining area",
+        "World",
+        "net",
+        "Europe"
+      ],
+      "when": [
+        "10:20",
+        "twenty past ten",
+        "10 o'clock",
+        "in the morning",
+        "morning"
+      ],
+      "how_long": null,
+      "with_what": [
+        "phone or tablet"
+      ],
+      "with_whom": [],
+      "agent_turn": [
+        {
+          "turn_id": 21,
+          "utterance": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?"
+        },
+        {
+          "turn_id": 25,
+          "utterance": "Did you use anything for having coffee, like your phone?"
+        }
+      ]
+    },
+    "event3": {
+      "event_type": "social",
+      "event_label": "having coffee",
+      "who": [
+        "Marita"
+      ],
+      "what": [
+        "coffee"
+      ],
+      "description": "we were having coffee",
+      "human_turn": [
+        {
+          "turn_id": 12,
+          "utterance": "and we were having coffee."
+        },
+        {
+          "turn_id": 26,
+          "utterance": "Check the Instagram and..."
+        },
+        {
+          "turn_id": 28,
+          "utterance": "We were having coffee in the"
+        }
+      ],
+      "where": [
+        "kitchen",
+        "house",
+        "Nymarken, net"
+      ],
+      "when": [
+        "afternoon"
+      ],
+      "how_long": null,
+      "with_what": [],
+      "with_whom": [
+        "her friend",
+        "friends"
+      ],
+      "agent_turn": [
+        {
+          "turn_id": 11,
+          "utterance": "And your afternoon: what did you do, and at what times?"
+        },
+        {
+          "turn_id": 25,
+          "utterance": "Did you use anything for having coffee, like your phone?"
+        },
+        {
+          "turn_id": 27,
+          "utterance": "Where was having coffee?"
+        }
+      ]
+    },
+    "event4": {
+      "event_type": "special",
+      "event_label": "receiving a book delivery",
+      "who": [
+        "Marita"
+      ],
+      "what": [
+        "open cardboard box containing two copies of 'De stille zee' by Marieke Moenen",
+        "green ceramic mug with beverage",
+        "lit candle in glass holder on woven tray",
+        "vase with pink and green hydrangeas",
+        "gray fabric sofa with blue and beige cushions and cream knit throw",
+        "large window with outdoor greenery visible",
+        "a book"
+      ],
+      "description": "A book was delivered to Marita.",
+      "human_turn": [
+        {
+          "turn_id": 8,
+          "utterance": "Okay"
+        }
+      ],
+      "where": [
+        "living room"
+      ],
+      "when": [],
+      "how_long": null,
+      "with_what": [],
+      "with_whom": [],
+      "agent_turn": [
+        {
+          "turn_id": 7,
+          "utterance": "Tell me about your photo of receiving a book delivery: when was that, and who was with you?"
+        }
+      ]
+    },
+    "event5": {
+      "event_type": "personal_care",
+      "event_label": "brought my dish back",
+      "who": [
+        "Marita"
+      ],
+      "what": [
+        "dish",
+        "her dish"
+      ],
+      "description": "Someone brought back my dish.",
+      "human_turn": [
+        {
+          "turn_id": 10,
+          "utterance": "brought me my dish back."
+        },
+        {
+          "turn_id": 14,
+          "utterance": "So the second photo was from around 2 o'clock when a"
+        },
+        {
+          "turn_id": 16,
+          "utterance": "This one brought me the first..."
+        },
+        {
+          "turn_id": 20,
+          "utterance": "of my translation."
+        },
+        {
+          "turn_id": 30,
+          "utterance": "the dining table in my"
+        }
+      ],
+      "where": [
+        "kitchen-dining area"
+      ],
+      "when": [],
+      "how_long": null,
+      "with_what": [],
+      "with_whom": [],
+      "agent_turn": [
+        {
+          "turn_id": 9,
+          "utterance": "Thank you! Now the rest of your day, briefly. Tell me about your morning: when did you get up, and what did you do until lunch?"
+        },
+        {
+          "turn_id": 13,
+          "utterance": "And your evening, until you went to bed?"
+        },
+        {
+          "turn_id": 15,
+          "utterance": "What time was brought my dish back?"
+        },
+        {
+          "turn_id": 19,
+          "utterance": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?"
+        },
+        {
+          "turn_id": 29,
+          "utterance": "Is there anything else you did today that we have not talked about yet?"
+        }
+      ]
+    },
+    "coreference_chains": [
+      {
+        "entity_id": "marita",
+        "name": "Marita",
+        "type": "person",
+        "description": "the narrator",
+        "mentions": [
+          {
+            "event": "event1",
+            "field": "who",
+            "mention": "Marita"
+          },
+          {
+            "event": "event2",
+            "field": "who",
+            "mention": "Marita"
+          },
+          {
+            "event": "event3",
+            "field": "who",
+            "mention": "Marita"
+          },
+          {
+            "event": "event4",
+            "field": "who",
+            "mention": "Marita"
+          },
+          {
+            "event": "event5",
+            "field": "who",
+            "mention": "Marita"
+          }
+        ]
+      },
+      {
+        "entity_id": "neighbour",
+        "name": "neighbour",
+        "type": "person",
+        "description": "Marita's neighbour",
+        "mentions": [
+          {
+            "event": "event1",
+            "field": "with_whom",
+            "mention": "neighbor"
+          }
+        ]
+      },
+      {
+        "entity_id": "marita_s_friend",
+        "name": "Marita's friend",
+        "type": "person",
+        "description": "Marita's friend",
+        "mentions": [
+          {
+            "event": "event3",
+            "field": "with_whom",
+            "mention": "her friend"
+          }
+        ]
+      },
+      {
+        "entity_id": "friends",
+        "name": "friends",
+        "type": "group",
+        "description": "Marita's friends",
+        "mentions": [
+          {
+            "event": "event3",
+            "field": "with_whom",
+            "mention": "friends"
+          }
+        ]
+      }
+    ]
+  },
+  "photo_events": {
+    "0d3f3032-e036-450f-9865-47e8e5609178": "event1",
+    "c786fd20-7b55-46dc-8b51-973f189429c2": "event4"
+  },
+  "tenant": "group3",
+  "person_entities": {},
+  "agent_state": {
+    "agent": {
+      "fields": {
+        "state": "done",
+        "name": "Marita",
+        "home": "I live in Nymaker, net",
+        "question": "Is there anything else you did today that we have not talked about yet?",
+        "turn_id": 31,
+        "answers": 15,
+        "asked": {
+          "pairs": [
+            [
+              {
+                "tuple": [
+                  "no_when",
+                  "when",
+                  {
+                    "tuple": [
+                      "e1"
+                    ]
+                  }
+                ]
+              },
+              1
+            ],
+            [
+              {
+                "tuple": [
+                  "no_when",
+                  "when",
+                  {
+                    "tuple": [
+                      "e2"
+                    ]
+                  }
+                ]
+              },
+              1
+            ],
+            [
+              {
+                "tuple": [
+                  "no_when",
+                  "when",
+                  {
+                    "tuple": [
+                      "e3"
+                    ]
+                  }
+                ]
+              },
+              1
+            ],
+            [
+              {
+                "tuple": [
+                  "vague_when",
+                  "when",
+                  {
+                    "tuple": [
+                      "e4"
+                    ]
+                  }
+                ]
+              },
+              1
+            ],
+            [
+              {
+                "tuple": [
+                  "missing_role",
+                  "with_what",
+                  {
+                    "tuple": [
+                      "e3"
+                    ]
+                  }
+                ]
+              },
+              1
+            ],
+            [
+              {
+                "tuple": [
+                  "missing_role",
+                  "with_what",
+                  {
+                    "tuple": [
+                      "e4"
+                    ]
+                  }
+                ]
+              },
+              1
+            ],
+            [
+              {
+                "tuple": [
+                  "missing_role",
+                  "where",
+                  {
+                    "tuple": [
+                      "e4"
+                    ]
+                  }
+                ]
+              },
+              1
+            ]
+          ]
+        },
+        "asked_anything_else": true,
+        "last_was_continue": false,
+        "empty_continues": 2,
+        "recent_ids": [
+          "e3"
+        ],
+        "detailed_ids": {
+          "set": []
+        },
+        "detail_targets": [],
+        "last_utterance": "the dining table in my",
+        "previous_utterance": "We were having coffee in the",
+        "earlier_utterances": [
+          "on social media.",
+          "Check the Instagram and..."
+        ],
+        "photo_target": null,
+        "reasked_photos": {
+          "set": []
+        },
+        "asked_end": {
+          "set": [
+            4734046896
+          ]
+        },
+        "continue_time": "10:50",
+        "echoed": [],
+        "carried_added": 0,
+        "last_confidence": "high",
+        "path": null,
+        "photos_pending": false,
+        "parts_left": [],
+        "photo_questions": {
+          "pairs": []
+        },
+        "photo_followed": {
+          "set": [
+            "e1"
+          ]
+        },
+        "photo_matches": [],
+        "question_kind": "anything_else",
+        "question_about": [],
+        "trace": [
+          {
+            "pairs": [
+              [
+                "turn_id",
+                2
+              ],
+              [
+                "question",
+                "Hi! I would like to hear about your day. You can say 'stop' at any time. What is your name?"
+              ],
+              [
+                "kind",
+                "name"
+              ],
+              [
+                "about",
+                []
+              ],
+              [
+                "answer",
+                "My name is Marita"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                4
+              ],
+              [
+                "question",
+                "Nice to meet you, Marita. Where do you live? The town and the country are enough."
+              ],
+              [
+                "kind",
+                "home"
+              ],
+              [
+                "about",
+                []
+              ],
+              [
+                "answer",
+                "I live in Nymaker, net..."
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                6
+              ],
+              [
+                "question",
+                "Thank you. You showed me 2 photos, let's start with those. Tell me about your photo of sharing coffee at a kitchen table: when was that, and who was with you?"
+              ],
+              [
+                "kind",
+                "photo"
+              ],
+              [
+                "about",
+                [
+                  "e1"
+                ]
+              ],
+              [
+                "answer",
+                "Yeah, it was at 10.20 and I was with my neighbor"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e1",
+                      [
+                        "event_type",
+                        "what",
+                        "where",
+                        "when",
+                        "with_what",
+                        "with_whom"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                8
+              ],
+              [
+                "question",
+                "Tell me about your photo of receiving a book delivery: when was that, and who was with you?"
+              ],
+              [
+                "kind",
+                "photo"
+              ],
+              [
+                "about",
+                [
+                  "e2"
+                ]
+              ],
+              [
+                "answer",
+                "Okay"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e2",
+                      [
+                        "what"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                10
+              ],
+              [
+                "question",
+                "Thank you! Now the rest of your day, briefly. Tell me about your morning: when did you get up, and what did you do until lunch?"
+              ],
+              [
+                "kind",
+                "rough_day:morning"
+              ],
+              [
+                "about",
+                []
+              ],
+              [
+                "answer",
+                "brought me my dish back."
+              ],
+              [
+                "added",
+                {
+                  "pairs": [
+                    [
+                      "e3",
+                      "brought my dish back"
+                    ]
+                  ]
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                12
+              ],
+              [
+                "question",
+                "And your afternoon: what did you do, and at what times?"
+              ],
+              [
+                "kind",
+                "rough_day:afternoon"
+              ],
+              [
+                "about",
+                []
+              ],
+              [
+                "answer",
+                "and we were having coffee."
+              ],
+              [
+                "added",
+                {
+                  "pairs": [
+                    [
+                      "e4",
+                      "having coffee"
+                    ]
+                  ]
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                14
+              ],
+              [
+                "question",
+                "And your evening, until you went to bed?"
+              ],
+              [
+                "kind",
+                "rough_day:evening"
+              ],
+              [
+                "about",
+                []
+              ],
+              [
+                "answer",
+                "So the second photo was from around 2 o'clock when a"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                16
+              ],
+              [
+                "question",
+                "What time was brought my dish back?"
+              ],
+              [
+                "kind",
+                "no_when"
+              ],
+              [
+                "about",
+                [
+                  "e3"
+                ]
+              ],
+              [
+                "answer",
+                "This one brought me the first..."
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                18
+              ],
+              [
+                "question",
+                "When did sharing coffee at a kitchen table end, and what did you do after that?"
+              ],
+              [
+                "kind",
+                "walk"
+              ],
+              [
+                "about",
+                [
+                  "e1"
+                ]
+              ],
+              [
+                "answer",
+                "of"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e1",
+                      [
+                        "where"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                20
+              ],
+              [
+                "question",
+                "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?"
+              ],
+              [
+                "kind",
+                "walk"
+              ],
+              [
+                "about",
+                [
+                  "e1"
+                ]
+              ],
+              [
+                "answer",
+                "of my translation."
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e3",
+                      [
+                        "where"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                22
+              ],
+              [
+                "question",
+                "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?"
+              ],
+              [
+                "kind",
+                "vague_when"
+              ],
+              [
+                "about",
+                [
+                  "e4"
+                ]
+              ],
+              [
+                "answer",
+                "So the having coffee was 10, 20 and afterwards I have scrolled"
+              ],
+              [
+                "added",
+                {
+                  "pairs": [
+                    [
+                      "e5",
+                      "scrolling"
+                    ]
+                  ]
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e1",
+                      [
+                        "where"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                24
+              ],
+              [
+                "question",
+                "Did you use anything for brought my dish back, like an alarm, a towel or a toothbrush?"
+              ],
+              [
+                "kind",
+                "missing_role"
+              ],
+              [
+                "about",
+                [
+                  "e3"
+                ]
+              ],
+              [
+                "answer",
+                "on social media."
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": []
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                26
+              ],
+              [
+                "question",
+                "Did you use anything for having coffee, like your phone?"
+              ],
+              [
+                "kind",
+                "missing_role"
+              ],
+              [
+                "about",
+                [
+                  "e4"
+                ]
+              ],
+              [
+                "answer",
+                "Check the Instagram and..."
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e4",
+                      [
+                        "with_whom"
+                      ]
+                    ],
+                    [
+                      "e5",
+                      [
+                        "what"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                28
+              ],
+              [
+                "question",
+                "Where was having coffee?"
+              ],
+              [
+                "kind",
+                "missing_role"
+              ],
+              [
+                "about",
+                [
+                  "e4"
+                ]
+              ],
+              [
+                "answer",
+                "We were having coffee in the"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e4",
+                      [
+                        "where"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "pairs": [
+              [
+                "turn_id",
+                30
+              ],
+              [
+                "question",
+                "Is there anything else you did today that we have not talked about yet?"
+              ],
+              [
+                "kind",
+                "anything_else"
+              ],
+              [
+                "about",
+                []
+              ],
+              [
+                "answer",
+                "the dining table in my"
+              ],
+              [
+                "added",
+                {
+                  "pairs": []
+                }
+              ],
+              [
+                "filled",
+                {
+                  "pairs": [
+                    [
+                      "e3",
+                      [
+                        "what"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "next_id": 6,
+      "events": {
+        "e1": {
+          "event_type": "social",
+          "event_label": "sharing coffee at a kitchen table",
+          "who": [
+            "Marita"
+          ],
+          "what": [
+            "two ceramic mugs",
+            "small plate with cookies",
+            "vintage wooden chairs with white cushions",
+            "candle in glass holder",
+            "coffee"
+          ],
+          "where": [
+            "kitchen-dining area",
+            "near large windows with greenery outside",
+            "kitchen table",
+            "kitchen",
+            "house",
+            "Nymager, net",
+            "Denmark",
+            "Nymarken, Norway",
+            "net",
+            "Europe",
+            "World"
+          ],
+          "when": [
+            "10:20",
+            "twenty past ten",
+            "10 o'clock",
+            "in the morning",
+            "morning"
+          ],
+          "how_long": null,
+          "with_what": [
+            "kitchen table"
+          ],
+          "with_whom": [
+            "neighbor"
+          ],
+          "description": "sharing coffee at a kitchen table",
+          "human_turn": [
+            {
+              "turn_id": 6,
+              "utterance": "Yeah, it was at 10.20 and I was with my neighbor"
+            },
+            {
+              "turn_id": 18,
+              "utterance": "of"
+            },
+            {
+              "turn_id": 20,
+              "utterance": "of my translation."
+            },
+            {
+              "turn_id": 22,
+              "utterance": "So the having coffee was 10, 20 and afterwards I have scrolled"
+            }
+          ],
+          "agent_turn": [
+            {
+              "turn_id": 5,
+              "utterance": "Thank you. You showed me 2 photos, let's start with those. Tell me about your photo of sharing coffee at a kitchen table: when was that, and who was with you?"
+            },
+            {
+              "turn_id": 17,
+              "utterance": "When did sharing coffee at a kitchen table end, and what did you do after that?"
+            },
+            {
+              "turn_id": 19,
+              "utterance": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?"
+            },
+            {
+              "turn_id": 21,
+              "utterance": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?"
+            }
+          ],
+          "source": "photo",
+          "start_min": 620,
+          "end_min": null,
+          "time_exact": true
+        },
+        "e2": {
+          "event_type": "special",
+          "event_label": "receiving a book delivery",
+          "who": [
+            "Marita"
+          ],
+          "what": [
+            "open cardboard box containing two copies of 'De stille zee' by Marieke Moenen",
+            "green ceramic mug with beverage",
+            "lit candle in glass holder on woven tray",
+            "vase with pink and green hydrangeas",
+            "gray fabric sofa with blue and beige cushions and cream knit throw",
+            "large window with outdoor greenery visible",
+            "a book"
+          ],
+          "where": [
+            "living room"
+          ],
+          "when": [],
+          "how_long": null,
+          "with_what": [],
+          "with_whom": [],
+          "description": "A book was delivered to Marita.",
+          "human_turn": [
+            {
+              "turn_id": 8,
+              "utterance": "Okay"
+            }
+          ],
+          "agent_turn": [
+            {
+              "turn_id": 7,
+              "utterance": "Tell me about your photo of receiving a book delivery: when was that, and who was with you?"
+            }
+          ],
+          "source": "photo",
+          "start_min": null,
+          "end_min": null,
+          "time_exact": false
+        },
+        "e3": {
+          "event_type": "personal_care",
+          "event_label": "brought my dish back",
+          "who": [
+            "Marita"
+          ],
+          "what": [
+            "dish",
+            "her dish"
+          ],
+          "where": [
+            "kitchen-dining area"
+          ],
+          "when": [],
+          "how_long": null,
+          "with_what": [],
+          "with_whom": [],
+          "description": "Someone brought back my dish.",
+          "human_turn": [
+            {
+              "turn_id": 10,
+              "utterance": "brought me my dish back."
+            },
+            {
+              "turn_id": 14,
+              "utterance": "So the second photo was from around 2 o'clock when a"
+            },
+            {
+              "turn_id": 16,
+              "utterance": "This one brought me the first..."
+            },
+            {
+              "turn_id": 20,
+              "utterance": "of my translation."
+            },
+            {
+              "turn_id": 30,
+              "utterance": "the dining table in my"
+            }
+          ],
+          "agent_turn": [
+            {
+              "turn_id": 9,
+              "utterance": "Thank you! Now the rest of your day, briefly. Tell me about your morning: when did you get up, and what did you do until lunch?"
+            },
+            {
+              "turn_id": 13,
+              "utterance": "And your evening, until you went to bed?"
+            },
+            {
+              "turn_id": 15,
+              "utterance": "What time was brought my dish back?"
+            },
+            {
+              "turn_id": 19,
+              "utterance": "Sharing coffee at a kitchen table in kitchen-dining area. And what did you do after sharing coffee at a kitchen table, around 10:50?"
+            },
+            {
+              "turn_id": 29,
+              "utterance": "Is there anything else you did today that we have not talked about yet?"
+            }
+          ],
+          "source": "conversation",
+          "start_min": null,
+          "end_min": null,
+          "time_exact": false
+        },
+        "e4": {
+          "event_type": "social",
+          "event_label": "having coffee",
+          "who": [
+            "Marita"
+          ],
+          "what": [
+            "coffee"
+          ],
+          "where": [
+            "kitchen",
+            "house",
+            "Nymarken, net"
+          ],
+          "when": [
+            "afternoon"
+          ],
+          "how_long": null,
+          "with_what": [],
+          "with_whom": [
+            "her friend",
+            "friends"
+          ],
+          "description": "we were having coffee",
+          "human_turn": [
+            {
+              "turn_id": 12,
+              "utterance": "and we were having coffee."
+            },
+            {
+              "turn_id": 26,
+              "utterance": "Check the Instagram and..."
+            },
+            {
+              "turn_id": 28,
+              "utterance": "We were having coffee in the"
+            }
+          ],
+          "agent_turn": [
+            {
+              "turn_id": 11,
+              "utterance": "And your afternoon: what did you do, and at what times?"
+            },
+            {
+              "turn_id": 25,
+              "utterance": "Did you use anything for having coffee, like your phone?"
+            },
+            {
+              "turn_id": 27,
+              "utterance": "Where was having coffee?"
+            }
+          ],
+          "source": "conversation",
+          "start_min": 720,
+          "end_min": 1080,
+          "time_exact": false
+        },
+        "e5": {
+          "event_type": "leisure",
+          "event_label": "scrolling",
+          "who": [
+            "Marita"
+          ],
+          "what": [
+            "scrolling",
+            "Instagram"
+          ],
+          "where": [
+            "kitchen-dining area",
+            "net",
+            "Europe",
+            "World"
+          ],
+          "when": [
+            "10:20",
+            "twenty past ten",
+            "10 o'clock",
+            "in the morning",
+            "morning"
+          ],
+          "how_long": null,
+          "with_what": [
+            "phone or tablet"
+          ],
+          "with_whom": [],
+          "description": "spent time scrolling through something",
+          "human_turn": [
+            {
+              "turn_id": 22,
+              "utterance": "So the having coffee was 10, 20 and afterwards I have scrolled"
+            },
+            {
+              "turn_id": 26,
+              "utterance": "Check the Instagram and..."
+            }
+          ],
+          "agent_turn": [
+            {
+              "turn_id": 21,
+              "utterance": "Brought my dish back in kitchen-dining area. Do you remember what time having coffee was?"
+            },
+            {
+              "turn_id": 25,
+              "utterance": "Did you use anything for having coffee, like your phone?"
+            }
+          ],
+          "source": "conversation",
+          "start_min": 620,
+          "end_min": null,
+          "time_exact": true
+        }
+      }
+    },
+    "photo_ids": {
+      "0d3f3032-e036-450f-9865-47e8e5609178": "e1",
+      "c786fd20-7b55-46dc-8b51-973f189429c2": "e2"
+    }
+  }
+}
