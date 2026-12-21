@@ -16,10 +16,12 @@ the simulated user alike. Expect a few minutes per run on a laptop.
 """
 
 import argparse
+import copy
 import csv
 import glob
 import json
 import os
+import re
 import sys
 import time
 
@@ -38,6 +40,10 @@ DEFAULT_URL = "http://localhost:8080/v1"
 # The columns of the tables, in this order
 TABLE_COLUMNS = ["event_f1", "filler_f1", "blanc", "who_f1", "what_f1", "with_what_f1", "with_whom_f1", "where_f1",
                  "when_f1", "how_long_f1", "turns", "correct_roles_per_user_turn", "minutes"]
+# The course simulated user orders the events by the first value of "when", which must be a clock time (HH:MM)
+CLOCK_TIME = re.compile(r"^\d{1,2}:\d{2}$")
+# A start time written in a GOLD human_turn note, e.g. "[from 7:30am]"
+FROM_NOTE = re.compile(r"\[from (\d{1,2})(?::(\d{2}))?\s*(am|pm)?\]", re.IGNORECASE)
 
 
 def day_files(filters: list, personas: bool) -> list:
@@ -47,6 +53,37 @@ def day_files(filters: list, personas: bool) -> list:
         days += [(f"persona_{os.path.basename(os.path.dirname(path))}", path)
                  for path in sorted(glob.glob(os.path.join(LIVE_DIR, "*", "gold.json")))]
     return [(name, path) for name, path in days if not filters or any(f.lower() in name.lower() for f in filters)]
+
+
+def note_time(event: dict):
+    """The start time (HH:MM) in the event's human_turn notes, or None."""
+    for turn in event.get("human_turn") or []:
+        found = FROM_NOTE.search(turn.get("utterance", ""))
+        if found:
+            hour, minute, half = int(found.group(1)), int(found.group(2) or 0), (found.group(3) or "").lower()
+            if half == "pm" and hour < 12:
+                hour += 12
+            elif half == "am" and hour == 12:
+                hour = 0
+            return f"{hour:02d}:{minute:02d}"
+    return None
+
+
+def simulated_user_day(gold: dict) -> dict:
+    """The day the simulated user tells: a copy of the GOLD day in which an event whose "when" does not start with a
+    clock time gets the start time of its human_turn note in front. The GOLD day itself is scored unchanged."""
+    day = copy.deepcopy(gold)
+    for key, event in day.items():
+        if not key.startswith("event") or not isinstance(event, dict):
+            continue
+        when = event.get("when") or []
+        if when and CLOCK_TIME.match(str(when[0])):
+            continue
+        start = note_time(event)
+        if start is None:
+            raise ValueError(f"{key}: \"when\" does not start with a clock time and no start time is noted")
+        event["when"] = [start] + list(when)
+    return day
 
 
 def make_agent(name: str, client, model: str, folder: str):
@@ -76,7 +113,7 @@ def run_one(agent_name: str, day_name: str, gold_path: str, repeat: int, client,
     with open(gold_path) as file:
         gold = json.load(file)
     simulated = course.simulated_user()
-    user = simulated.SimulatedUser(client, model, gold)
+    user = simulated.SimulatedUser(client, model, simulated_user_day(gold))
     agent = make_agent(agent_name, client, model, folder)
     start = time.time()
     on_turn = (lambda speaker, text: print(f"    {speaker}: {text}", flush=True)) if watch else None

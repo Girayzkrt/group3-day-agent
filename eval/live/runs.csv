@@ -1,1 +1,7 @@
 run_id,label,persona,tester,scenario_id,date,start,end,photos,ended,answers,exported,notes
+,live,jan,,71b3a0c8-158c-44de-9d9e-9befb8db203c,,,,,,,,
+,live,marieke,,700f6295-b3b3-4582-bc67-14f583adc9e2,,,,,,,,
+,live,kofi,,b610fdd0-8074-4117-abe7-a305bb66aeca,,,,,,,,
+,simulated,jan,,d13dda4a-d13d-4201-9bc2-363c60f35108,,,,,,,,
+,simulated,marieke,,6cef7bab-a5a0-45fb-b2af-893a516c3892,,,,,,,,
+,simulated,kofi,,e99817fe-a702-4f24-9686-94524a7a1489,,,,,,,,
