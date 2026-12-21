@@ -1,174 +1,95 @@
 # group3-day-agent
-This is the repo implemented by group-3 for Conversational AI and Robots 2026 course
 
-## Part B – Photos, Speech & Robot
+A conversational agent that rebuilds one day of a person's life by talking with them. It was built by Group 3
+(Damla Tutuncu, Giray Kurt, Steven Chen) for the course Conversational AI and Robots 2026 at the Vrije Universiteit
+Amsterdam, and it runs on the Leolani robot platform.
 
-Start with [the setup and handoff guide](docs/PART_B.md). It covers the runnable
-photo rehearsal, the three callbacks for Part A, speech-confidence levels, and
-the EMISSOR and JSON export for Part C. The Python interface is in
-[part_b/contracts.py](part_b/contracts.py).
+The project is finished. This repository holds the agent, the connection to the robot, and the evaluation code and
+results that the group report is based on.
 
-## Live robot session (Dec 9): to-do
+## What the agent does
 
-The whole run protocol (roles, the six questions, the notes sheet) is in
-[eval/live/protocol.md](eval/live/protocol.md). This list is the setup and the commands.
+The person first shares photos of their day. The agent turns each photo into a first event (with
+Qwen3-VL) and then talks with the person to fill in the rest of the day. The output is a day of up to 20 events in
+the course format (who, what, where, when, how long, with what, with whom) plus coreference chains for the
+people and things that come back.
 
-### Still open before the session
-- [ ] **Damla's laptop is the operator laptop.** Set it up tonight with section 0 below, and do one rehearsal.
-      Only one bridge may run for `group3`: stop it everywhere else (Giray's laptop included). Also only one *platform* (the cltl-platform-group3 containers) may run with tenant `group3` on the SURF bus: a second one resets the live chat to a new conversation. Anyone testing elsewhere uses their own tenant name (for example `group3giray`) in `custom.config` and `CLTL_TENANT`.
-- [ ] **EMISSOR address for the export:** confirm the course recorder URL (`CLTL_EMISSOR_URL`) with the lecturers.
-- [ ] **Voice:** section 0.6 sets up the microphone on Damla's laptop. If the lecturers connect the robot's own
-      microphone and speaker instead, follow their setup for that part.
-- [ ] **Scoring script:** `eval/score_live.py` is named in the protocol but does not exist yet.
+For each answer, the agent:
 
-### What runs where
-| Part | Where | Notes |
-|---|---|---|
-| Event bus, ASR, EMISSOR recorder | course SURF server | shared by all groups; our traffic is kept apart by the tenant `group3` |
-| Chat UI, backend, context (tenant stack) | Damla's laptop, Docker | `cltl-apps` tenant checkout, `config/custom.config` points at SURF with `tenant: group3` |
-| LLM for our agent | Damla's laptop, `llama-server` on port 8080 | same model as the simulated runs: Qwen2.5-7B-Instruct Q4_K_M |
-| Microphone server (voice in, replies read out) | Damla's laptop, outside Docker | `run_host_server` from the tenant checkout |
-| Bridge + our agent (`part_b` + `RobotDayAgent`) | Damla's laptop, this repo | one process, from `main` |
-| Photo descriptions (Qwen3-VL) | Steven's Alibaba Cloud workspace | optional; without it the agent asks the participant to describe the photo |
+1. **Extracts** the activities with Qwen2.5-7B-Instruct into a fixed form, one entry per activity.
+2. **Cleans up** the entries: a valid event type, times written like the course example days.
+3. **Merges** an entry into an event it already has when they are similar enough (60% label, 40% time, threshold
+   0.55, the same as the course scorer). Otherwise it adds a new event.
+4. **Finds gaps** in the timeline, in this order: no time, an empty stretch of 60 minutes or more, a vague time,
+   a missing detail. It asks only about details that the activity type usually has (the "60% rule" from the
+   example days).
+5. **Asks** about the biggest gaps first, up to three in one question. Each gap is asked once.
 
-### Secrets: never commit
-- The course `custom_server.config` (broker and storage passwords) stays outside the repo.
-- Steven's `DASHSCOPE_API_KEY`: get it from Steven, set it only in the terminal (below), and never put it in a file
-  in this repo. Its quota is free-only, so photo calls stop when the free quota runs out. The agent still works
-  then, with a general photo question.
+It also checks what it heard. A local Whisper model gives each spoken answer a confidence score. Under 0.50 the
+agent asks back, from 0.50 to 0.75 it repeats the time and place, and above that it goes on. The conversation
+ends when no gap is left, or after two answers without a new event.
 
-### 0. Set up Damla's laptop (tonight, about 45 minutes)
-Do this once on Damla's MacBook Pro, in Terminal (zsh). Where Windows differs, its command is given too. You need the course
-`custom_server.config` (from the lecture 5 materials) and the Qwen key from Steven.
+## What we did
 
-**0.1 Programs**
-- **Docker Desktop** (<https://www.docker.com/products/docker-desktop/>; pick Apple Silicon or Intel to match the Mac), started.
-- **Git**: run `git --version` and accept the install of Apple's command-line tools. Windows: <https://git-scm.com/download/win>.
-- **Homebrew** (<https://brew.sh/>), then `brew install python@3.13 portaudio llama.cpp`. Python 3.13, not 3.14:
-  the microphone library has no build for 3.14 yet. Windows: Python 3.13 from <https://www.python.org/downloads/windows/>
-  (keep "py launcher" checked) and `winget install llama.cpp`.
-- In Docker Desktop, Settings, Resources: give Docker at least 4 GB of memory. The LLM runs outside Docker.
+We tested the agent on the three course scenarios, **Jan**, **Marieke** and **Kofi**. Each has 20 gold events and
+two photos. Each scenario ran once in two conditions:
 
-**0.2 The LLM (downloads about 4.7 GB the first time)**
+- **Live:** a person spoke to the robot.
+- **Typed:** an LLM played the persona and typed its answers.
+
+The runs were scored with the course scorer (jaccard mode, event match at 0.55) and BLANC for coreference.
+The agent was frozen before the live session.
+
+| Scenario | Condition | Answers | Events | P | R | F1 | Filler F1 | BLANC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Jan | live | 21 | 7 | 0.29 | 0.10 | 0.15 | 0.07 | 0.00 |
+| Jan | typed | 41 | 28 | 0.50 | 0.70 | 0.58 | 0.40 | 0.21 |
+| Marieke | live | 15 | 5 | 0.20 | 0.05 | 0.08 | 0.04 | 0.00 |
+| Marieke | typed | 44 | 24 | 0.42 | 0.50 | 0.45 | 0.24 | 0.15 |
+| Kofi | live | 31 | 13 | 0.23 | 0.15 | 0.18 | 0.08 | 0.00 |
+| Kofi | typed | 28 | 20 | 0.75 | 0.75 | 0.75 | 0.46 | 0.28 |
+
+P, R and F1 are for events; Filler F1 is for the role fillers.
+
+**In short:** the typed runs work reasonably well (event F1 0.45 to 0.75). The live runs collected far fewer
+events. The main causes were that speech arrived in pieces and the agent answered each piece as a full answer,
+that the extractor made up activities from fragments, that wrong names (for example "Yan" and "Marita") had a high
+confidence score so nothing flagged them, and that one photo was misread (a lost child described as a family
+reunion). The details are in the group report.
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `src/cltl/day_agent/` | The agent: timeline, merging, gap ranking, questions, confirmation, output and coreference |
+| `src/cltl/llm/` | The connection to the LLM (a local `llama-server`) |
+| `part_b/` | Photos, speech confidence and the bridge to the Leolani event bus; EMISSOR export |
+| `eval/` | Evaluation: the course agents and scorer, BLANC, the simulated-user loop, scoring of live runs, tables |
+| `eval/live/` | The persona days we used to rehearse (Damla, Steven, Giray) and the live test protocol |
+| `runs/` | Session records of the live and typed runs |
+| `tests/` | Unit tests and the five course example days |
+| `docs/PART_B.md` | Setup of the robot connection |
+
+## Running it
+
+You need Python 3.13 and a local LLM server with the same model we used:
+
 ```
-llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --port 8080 -c 4096 -ngl 99
+llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --port 8080 -c 4096
+python -m venv .venv
+.venv/bin/pip install -r requirements-part-b.txt
+.venv/bin/python -m pytest tests
 ```
-Leave it running until the model is downloaded and `http://localhost:8080/v1/models` answers. On an Apple Silicon
-Mac, `-ngl 99` puts the whole model on the GPU (Metal).
 
-**0.3 The tenant stack (`cltl-apps`)**
-```
-git clone https://github.com/leolani/cltl-apps.git cltl-apps-tenant
-cd cltl-apps-tenant
-cp templates/common/config/* templates/tenant/config/* config/
-```
-(Windows: `Copy-Item templates/common/config/*, templates/tenant/config/* config/`.) Open the files with
-`open -e config/custom.config` (TextEdit).
-Then edit two files in `config/`:
-- `custom.config`: under `[cltl.event.kombu]` set `tenant: group3` and `server:` to the `server:` line of the course
-  `custom_server.config`. Set both `storage_url:` lines (under `[cltl.backend]` and `[cltl.backend.remote_storage]`)
-  to the two `storage_url:` lines of that file; the first ends in `/storage/`, the second in `/storage`.
-- `tenant.env`: `CLTL_PROJECT=cltl-platform-group3`.
+- Typed evaluation against the course agents: `python eval/run_eval.py` (see the top of the file for options).
+- Rehearsal of a persona day without the robot: `python eval/rehearse_persona.py damla --watch`.
+- Live on the robot: start the Leolani tenant stack, then `scripts/start_bridge.sh` (Windows:
+  `scripts/start_bridge.ps1`). See [docs/PART_B.md](docs/PART_B.md) and
+  [eval/live/protocol.md](eval/live/protocol.md).
+- Scoring a live run: `python eval/score_live.py <scenario id>`.
 
-Start it from `cltl-apps-tenant` (one line, Mac and Windows):
-```
-docker compose --env-file config/tenant.env -f modules/backend/docker-compose.yml -f modules/context/docker-compose.yml -f modules/chat-ui/docker-compose.yml -f modules/monitoring/docker-compose.yml up -d --wait --pull always
-```
-All four containers must be *Healthy*. Open <http://localhost:8003/chatui/static/chat.html>: you see the greeting
-"Do you want to talk to me?". Nothing answers yet; that is correct.
+The course server config (`config/custom_server.config`) and API keys are never committed.
 
-**0.4 This repo**
-```
-git clone https://github.com/Girayzkrt/group3-day-agent.git
-cd group3-day-agent
-python3.13 -m venv .venv                     # Windows: py -3.13 -m venv .venv
-.venv/bin/pip install -r requirements-part-b.txt     # Windows: .venv\Scripts\pip install -r requirements-part-b.txt
-.venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('base.en', device='cpu', compute_type='int8')"
-```
-The last line downloads the speech model that scores how sure the transcript is (B5).
+## License
 
-**0.5 First test (text only)**
-Start the bridge as in step 1.4 below, answer "yes" to the greeting, upload one photo from `eval/live/damla/photos/`
-and type two answers. Our agent must answer within a few seconds, and only our agent.
-
-**0.6 Microphone (for the spoken session)**
-In the tenant's `config/custom.config`, make sure the `[cltl.backend.mic]` and `[cltl.backend.image]` lines that
-switch to text-only are commented out (`# `). Then, from `cltl-apps-tenant`, in a terminal you keep open:
-```
-./modules/backend/run_host_server.sh          # Windows: start "leoserv" modules\backend\run_host_server.cmd
-```
-The first start installs its software and takes a few minutes. Allow Terminal to use the microphone and
-camera (System Settings, Privacy & Security) when macOS asks. Restart the tenant stack (the `docker compose ...` command with `restart` instead of `up -d --wait --pull always`),
-reload the chat page and speak: your words appear as text, and our replies are read out.
-
-### 1. Start in this order (Damla's laptop, every time)
-1. **Docker** (Docker Desktop) running.
-2. **LLM** in its own terminal; keep it open:
-   ```
-   llama-server -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --port 8080 -c 4096 -ngl 99
-   ```
-   Check: `http://localhost:8080/v1/models` answers.
-   The start-up log line "offloaded N/N layers to GPU" shows that it runs on the GPU (about 50 tokens/s on
-   Giray's Windows laptop, about 4 tokens/s on the CPU).
-3. **Tenant stack** from the `cltl-apps` tenant checkout:
-   ```
-   docker compose --env-file config/tenant.env -f modules/backend/docker-compose.yml -f modules/context/docker-compose.yml -f modules/chat-ui/docker-compose.yml -f modules/monitoring/docker-compose.yml up -d --wait
-   ```
-   Chat UI: http://localhost:8003/chatui/static/chat.html. For voice, also start the microphone server (0.6).
-4. **Bridge + agent** from this repo (`main`), in its own terminal; keep it open. Copy the course
-   `custom_server.config` into `config/` once (it is git-ignored), then:
-
-   Mac (Terminal), Damla's MacBook Pro:
-   ```zsh
-   scripts/start_bridge.sh
-   ```
-   Windows (PowerShell), if another laptop has to take over:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\start_bridge.ps1
-   ```
-   The script reads the server and storage addresses from `config/custom_server.config` (or `--config <file>` /
-   `-Config <file>`) and asks for the Qwen key and base URL from Steven (Enter skips the photo descriptions).
-   It is ready when it prints `Listening for photos and speech on tenant group3`.
-   All results go to `runs/<scenario id>/` in this repo (git-ignored): `session.json` is updated after every turn
-   and holds the day so far under `"day"`.
-
-   **Experiments outside the live session:** use your own tenant, so two laptops never share `group3`.
-   Set `tenant: group3<yourname>` in the tenant checkout's `config/custom.config`, restart its containers, and
-   start the bridge with `scripts/start_bridge.sh --tenant group3<yourname>` (Windows: `-Tenant group3<yourname>`).
-
-### 2. Rehearsal (not scored)
-One short run end to end, including the export, logged in `eval/live/runs.csv` as `rehearsal`.
-Check that only our agent answers (no ELIZA reply) and that the reply comes within a few seconds.
-
-### 3. Each persona (Damla, Steven, Giray)
-1. **Fresh scenario:** restart the context and chat UI so a new scenario ID starts:
-   `docker restart cltl-platform-group3-context-1 cltl-platform-group3-chatui-1`.
-   Write the scenario ID (`http://localhost:8003/chatui/chat/current`) in `runs.csv`.
-2. **Platform greeting first:** answer Leolani's "Do you want to talk to me?" before anything else.
-   If text comes before that, the platform answers once with "Goodbye ...".
-3. **Upload all 3 photos right away** from `eval/live/<name>/photos/` (Image tab, Upload, Submit), earliest event
-   first (the order in the photo table of `sheet.md`). The first photo starts our agent, which asks the name;
-   upload photos 2 and 3 **before the tester answers**. The agent then asks about each photo, then the morning,
-   afternoon and evening, then only what is still missing.
-4. **Talk:** the tester tells the day by voice and corrects a mistake once, for example
-   "Actually, her name is ...".
-5. **Stop:** the agent ends by itself when it has nothing left to ask (about 20 minutes). The tester can say
-   "stop" at any time, and the operator can end a run that loops; the day so far is kept. The cap of 50 answers
-   is only a safety net.
-6. **Export** right away (step 4 below), then the six questions on the notes sheet.
-
-If the bridge crashes: start it again with the same script. It restores the conversation and continues.
-If the restart does not help, export what is there and start a new scenario (see the protocol).
-
-### 4. Export and score
-```
-PYTHONPATH=src .venv/bin/python -m part_b export <scenario id> --url "$CLTL_EMISSOR_URL"   # from the repo folder
-```
-This writes `runs/<scenario id>/` with `day.json`, `turns.json`, `photos.json` and the EMISSOR scenario.
-Copy it to `output/live/<scenario id>/`. Score `day.json` against `eval/live/<name>/gold.json` with the course
-scorer (`day_evaluation.py`, see [docs/PART_B.md](docs/PART_B.md)).
-
-### 5. After the session
-- [ ] Commit `runs.csv`, the typed notes sheets and `output/live/`. Check that no key and no `custom_server.config`
-      is in the commit.
-- [ ] Stop the bridge (Ctrl+C), the stack (`docker compose ... down`) and llama-server.
+See [LICENSE](LICENSE).
